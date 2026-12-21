@@ -1,0 +1,27 @@
+{{define "content"}}
+    <section id="view-delivery" class="view">
+      <div class="view-head">
+        <div><h1>Delivery</h1><p class="sub">Commits and pull requests per repository, never per person.</p></div>
+        <span class="tag">{{.SyncTag}}</span>
+      </div>
+      {{if .VM.Note}}<div class="empty" id="delNote">{{.VM.Note}}</div>{{end}}
+      {{template "stats" .VM.Stats}}
+      {{if .VM.NoMerges}}<p class="panel-line" id="delNoMerges">{{.VM.NoMerges}}</p>{{end}}
+      {{if or .FlowSVG .MergeSVG}}<div class="pair">
+        {{if .FlowSVG}}<div class="panel" id="delFlow">
+          {{template "panelhead" (head "i-branch" "Pull requests each week" "Pull requests opened and merged in the organization's repositories each week. A thin line marks a week with a change: hover it for what changed.")}}
+          <div class="chart-panel">{{.FlowSVG}}</div>
+          <div class="w-legend lines">{{range .VM.Flow.Series}}<span style="--s:{{cssvar .Color}}"><i></i>{{.Name}}</span>{{end}}</div>
+        </div>{{end}}
+        {{if .MergeSVG}}<div class="panel" id="delMergeTime">
+          {{template "panelhead" (head "i-clock" "Hours to merge" "The middle pull request's hours from opened to merged, each week, over every repository. A week with nothing merged has no point.")}}
+          <div class="chart-panel">{{.MergeSVG}}</div>
+        </div>{{end}}
+      </div>{{end}}
+      <div class="panel" id="delRepos">
+        {{template "panelhead" (head "i-branch" "By repository" "This week's commits per repository, then what was merged, how long it took, what was reverted, what a commit cost and how many carry Claude Code's co-author line. Hover a row for the pull requests opened and the sessions behind it.")}}
+        {{if .VM.Repos.Rows}}{{template "breakdown" .VM.Repos}}{{else}}<p class="bt-empty">No per-repository rows yet. <a href="/settings#settings-github">Connect GitHub in Settings</a> to see repositories, merges, time to merge and reverts.</p>{{end}}
+      </div>
+      <p class="page-foot">{{.VM.Foot}}</p>
+    </section>
+{{end}}

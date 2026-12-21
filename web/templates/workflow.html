@@ -1,0 +1,29 @@
+{{define "content"}}
+    <section id="view-workflow" class="view">
+      <div class="view-head">
+        <div><h1>Where sessions get stuck</h1><p class="sub">{{safe .VM.Sub}}</p></div>
+      </div>
+      {{if .VM.Empty}}
+      <div class="empty">No sessions in {{.VM.WeekLabel}}. Step back with ‹ to an earlier week.</div>
+      {{else}}
+      {{if .VM.LoopLine}}<div class="panel" id="wfLoops">
+        {{template "panelhead" (head "i-repeat" "Repeated failures" "A retry loop is a run of three or more failed calls of one tool with nothing in between: a test that fails until it passes, a command retried in a row. Loops count runs, so one flaky step shows here before it shows in the failure rate.")}}
+        <p class="panel-line">{{safe .VM.LoopLine}}</p>
+        {{if .LoopSVG}}<div class="chart-panel">{{.LoopSVG}}</div>{{end}}
+        {{if .VM.LoopTable.Rows}}<div class="after-chart" id="wfLoopSteps">{{template "breakdown" .VM.LoopTable}}</div>{{end}}
+      </div>{{end}}
+      <div class="pair">
+        <div class="panel" id="wfDenials">
+          {{template "panelhead" (head "i-alert" "Permission friction" "Tool calls a permission stopped this week, and who stopped them: a rule, the person, or auto mode. In auto mode few calls stop or wait, so a low number here is not a success on its own.")}}
+          {{if .VM.DenialLine}}<p class="panel-line">{{safe .VM.DenialLine}}</p>{{template "breakdown" .VM.DenialTable}}{{else}}<p class="bt-empty">No tool decisions recorded this week.</p>{{end}}
+        </div>
+        {{if .VM.HookLine}}<div class="panel" id="wfHooks">
+          {{template "panelhead" (head "i-clock" "Hook time" "Waiting that hooks added to sessions this week, by the plugin that runs them. Hooks cost time, not tokens.")}}
+          <p class="panel-line">{{safe .VM.HookLine}}</p>
+          {{template "breakdown" .VM.HookTable}}
+        </div>{{end}}
+      </div>
+      <p class="page-foot">{{if .VM.LoopStepsNote}}{{.VM.LoopStepsNote}} {{end}}Friction is compared by tool, rule and repository, never by team.</p>
+      {{end}}
+    </section>
+{{end}}

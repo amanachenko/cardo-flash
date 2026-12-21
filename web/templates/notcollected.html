@@ -1,0 +1,25 @@
+{{define "content"}}
+    <section id="view-not-collected" class="view">
+      <div class="view-head">
+        <div><h1>What we don't collect, and why</h1><p class="sub">Open to everyone enrolled · no admin token needed · the same rules for every page of this server</p></div>
+      </div>
+      <div class="panel" id="notCollected">
+        <table class="roster"><thead><tr><th>Left out</th><th>Why</th><th>What you see instead</th></tr></thead><tbody>
+          <tr><td><b>Prompt text and chat messages</b></td><td class="muted">What you ask is yours. It also carries code, names and secrets.</td><td>How many prompts, and how big the context was when each started.</td></tr>
+          <tr><td><b>Source code, diffs and file contents</b></td><td class="muted">Code belongs in the repository, not in a usage tool.</td><td>Commit and pull request counts.</td></tr>
+          <tr><td><b>File paths and tool arguments</b></td><td class="muted">A path often names a project, a person or a company.</td><td>The tool's name, whether the call failed, and how long it took.</td></tr>
+          <tr><td><b>Your email</b></td><td class="muted">The server needs to tell people apart, not to know who they are.</td><td>A short code from a salted hash, made on this server. Whoever holds the salt and the database can find your code from your email, and with the GitHub sync on, a stored commit can name you even without the salt.</td></tr>
+          <tr><td><b>A view of one person for anyone but that person</b></td><td class="muted">This is not a performance tool. A number about one person turns into a judgement of them.</td><td>Teams and areas of five or more people. Your own figures, on your private page only. In a quiet week, or for a model or editor only you use, a total can still be yours alone: the admin guide lists these.</td></tr>
+          <tr><td><b>A ranking of people or teams</b></td><td class="muted">A league table makes people work on the number instead of the work.</td><td>Each team's reach of a tool or a Claude Code version, beside the whole organization's. Spend by team is listed largest first to show where the money goes, not which team works better.</td></tr>
+          <tr><td><b>Spend per engineer</b></td><td class="muted">One person's daily cost matches the provider's bill, which names them: it is a view of one person.</td><td>Spend by area and team of five or more, and by model, where a model only one person uses is that person's spend. Your own spend, on your page.</td></tr>
+          <tr><td><b>A team median to hold people against</b></td><td class="muted">Put beside one person's figure, it ranks them within their team.</td><td>Your page compares you with your own past weeks only.</td></tr>
+          <tr><td><b>Anything fewer than five people use</b></td><td class="muted">A small group is a few people anyone can name.</td><td>Home-grown names, teams, areas and repositories under five fold into “other”. Names that match the organization's own patterns are shown at any count.</td></tr>
+          <tr><td><b>Hours saved, or a return on the money</b></td><td class="muted">Nothing Claude Code reports says how long the work would have taken without it. A figure would be a guess dressed as a measurement.</td><td>What changed after each rollout, with the people and calls behind it.</td></tr>
+          <tr><td><b>How much of the work is planned first</b></td><td class="muted">Planning more is neither better nor worse on its own: a share of it rewards a habit, not a result.</td><td>Claude Code's built-in Plan subagent, counted with the other subagents.</td></tr>
+          <tr><td><b>How long a permission prompt kept you waiting</b></td><td class="muted">The hook that would report a permission prompt is also allowed to answer it, and Claude Code would let that answer approve or deny the prompt for you. Enrollment never registers it.</td><td>How many prompts you answered and which tool calls were denied, from Claude Code's own telemetry.</td></tr>
+          <tr><td><b>Who opened your page, for the admin</b></td><td class="muted">Your page is yours.</td><td>Your page lists its last ten opens, marked “admin” when the browser also held the admin login. Someone reading the database directly leaves no trace there.</td></tr>
+        </tbody></table>
+        <p class="hint">Retention, the floor and what leaves the server are set by the server owner and listed in the documentation under “What is stored”.</p>
+      </div>
+    </section>
+{{end}}

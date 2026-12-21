@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical reference · Cardo Flash docs</title>
+<meta name="description" content="A compact technical map for people who maintain Cardo Flash: files, commands, endpoints and benchmark results.">
+<meta property="og:title" content="Technical reference">
+<meta property="og:description" content="A compact technical map for people who maintain Cardo Flash: files, commands, endpoints and benchmark results.">
+<meta property="og:image" content="assets/logo.svg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Cardo Flash documentation home">
+      <img src="assets/mark.svg" alt="">
+      <span>cardo</span><b>flash</b>
+      <span class="docs-tag">Docs</span>
+    </a>
+    <nav class="top-nav" aria-label="Top">
+      <a href="../../landing/index.html">Product</a>
+      <a href="../../README.md">README</a>
+      <a href="index.html">Documentation</a>
+    </nav>
+    <button class="menu" id="menu" type="button" aria-label="Open page menu" aria-expanded="false" aria-controls="sidebar"><span></span></button>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation"><button class="sidebar-close" id="side-close" type="button" aria-label="Close menu">×</button><div class="side-search"><label for="filter">Filter pages</label><input id="filter" type="search" placeholder="Type a topic" autocomplete="off"></div><div class="side-group" data-group="Start here"><h2>Start here</h2><a href="index.html">Documentation home</a><a href="what-is.html">What Cardo Flash is</a><a href="glossary.html">Glossary</a></div><div class="side-group" data-group="Set up"><h2>Set up</h2><a href="admin-install.html">Install the server</a><a href="connect-developer.html">Connect a developer</a></div><div class="side-group" data-group="Use it"><h2>Use it</h2><a href="dashboard.html">Read the dashboard</a><a href="settings.html">Settings</a><a href="privacy.html">What is stored</a></div><div class="side-group" data-group="Keep it running"><h2>Keep it running</h2><a href="operations.html">Backups and upgrades</a><a href="troubleshooting.html">Fix a problem</a></div><div class="side-group" data-group="Reference"><h2>Reference</h2><a href="reference.html" aria-current="page">Technical reference</a></div><div class="side-empty" id="side-empty">No page matches that word.</div><div class="side-foot">cardo-flash 0.2.0<br>self-hosted documentation</div></aside>
+  <main class="doc-main" id="content">
+    <article class="doc">
+      <div class="crumb"><a href="index.html">Docs</a> <span aria-hidden="true">/</span> Reference</div>
+      <div class="kicker">Reference</div>
+      <h1>Technical reference</h1>
+      <p class="lede">For people who maintain the code. You do not need this page to install or use Cardo Flash.</p>
+      <div class="doc-body">
+        <div class="callout">
+  <span class="label">Canonical sources</span>
+  <p>The source Markdown remains the detailed reference. This page is a map for readers who already know the product. The <a href="../../README.md">README</a>, <a href="../../docs/ADMIN.md">admin guide</a> and <a href="../../docs/DEVELOPER.md">developer guide</a> are the short operational documents. The <a href="../../SPEC.md">spec</a>, <a href="../../ARCH.md">architecture</a>, <a href="../../ENTITIES.md">data model</a>, <a href="../../UI.md">screens and API</a> and <a href="../../BENCH.md">benchmark</a> hold the detail.</p>
+</div>
+
+<h2 id="map">Repository map</h2>
+<pre><code>cmd/cardo-flash/            main, flags, wiring
+internal/domain/            pure types and invariants; stdlib only
+internal/app/               use cases; depends on ports, never on adapters
+internal/port/              small interfaces, one per consumer
+internal/adapter/http/      handlers, auth, templates
+internal/adapter/sqlite/    sqlc code, repositories, schema
+internal/adapter/claude/    settings merge, hook allowlist
+internal/adapter/openrouter/ price client
+internal/adapter/github/    commits and PRs from GitHub (optional)
+internal/platform/          config, clock, ids
+web/                        embedded assets
+docs/                       guides, design record, this site
+landing/                    standalone product page</code></pre>
+<p>The dependency rule is simple: <code>internal/domain</code> and <code>internal/app</code> must not import <code>internal/adapter</code>. Generated sqlc code stays in <code>internal/adapter/sqlite</code>. The UI is server-rendered; there is no React or npm build for the product.</p>
+
+<h2 id="commands">Commands</h2>
+<pre><code>make check
+make release VERSION=0.2.0 BASE_URL=https://releases.example.com/cardo-flash
+node scripts/screenshots.mjs
+node scripts/landing-shot.mjs
+python3 scripts/build-docs.py</code></pre>
+<p><code>make check</code> runs <code>go vet</code>, the full test suite and a gofmt check. <code>make release</code> writes static binaries for Linux and macOS, the tarballs, checksums, <code>install.sh</code> and <code>VERSION</code> into <code>dist/</code>. The server runs on Linux; the macOS builds are what a developer's Mac downloads to enroll. Playwright is a development-only dependency for screenshots.</p>
+
+<h2 id="data">Data directory</h2>
+<pre><code>config.json      bind, port, server ID, admin token, ingest token
+salt             32 random bytes, used to hash every identity
+cardo-flash.db   SQLite database
+...-wal/-shm     write-ahead log while the service runs</code></pre>
+<p>Keep the directory at <code>0700</code>. Back up the whole directory. A database restored without its salt loses the connection between old pseudonyms and their rows.</p>
+
+<h2 id="endpoints">HTTP surface</h2>
+<table>
+  <thead><tr><th>Method and path</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /</code></td><td>The dashboard. Requires the admin cookie.</td></tr>
+    <tr><td><code>GET /login</code>, <code>POST /login</code></td><td>The login form; posting the admin token sets an HttpOnly cookie. A token in the address is not accepted.</td></tr>
+    <tr><td><code>GET /healthz</code></td><td>Writes, reads and deletes a row before reporting <code>ok</code>.</td></tr>
+    <tr><td><code>GET /install.sh</code></td><td>The embedded installer for installs and upgrades.</td></tr>
+    <tr><td><code>GET /enroll.sh?i=...</code></td><td>The developer enrollment script (one-time invite).</td></tr>
+    <tr><td><code>POST /v1/hooks</code></td><td>Claude Code hook ingest with an allowlist.</td></tr>
+    <tr><td><code>POST /v1/logs</code></td><td>OTLP logs.</td></tr>
+    <tr><td><code>POST /v1/metrics</code></td><td>OTLP metrics.</td></tr>
+    <tr><td><code>POST /v1/enroll</code></td><td>Enrollment with a one-time invite; the email is hashed at receipt.</td></tr>
+    <tr><td><code>GET /api/me</code></td><td>The private page data, with the personal bearer token.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="benchmark">Benchmark</h2>
+<p>On a 1M-row dataset, <code>BENCH.md</code> records 147.75 MB after <code>ANALYZE</code>, a 4.042 s rollup rebuild, and page queries under 200 ms. The largest page query in the recorded run was the full before/after comparison at about 5.3 ms. The benchmark is a seed, not a production forecast; use it to check that a query plan is sane.</p>
+
+<h2 id="quality">Quality gates</h2>
+<ul>
+  <li><code>gofmt</code>, <code>go vet</code> and the full test suite pass.</li>
+  <li>No adapter imports in <code>internal/app</code> or <code>internal/domain</code>.</li>
+  <li>The root <code>install.sh</code> and the embedded copy are byte-identical; <code>install_test.go</code> enforces it.</li>
+  <li>The seed, screenshot and landing recipes are development tools, not product dependencies.</li>
+</ul>
+
+<h2 id="source-list">Source documents</h2>
+<ul>
+  <li><a href="../../README.md">README.md</a>: the product in one page.</li>
+  <li><a href="../../docs/ADMIN.md">docs/ADMIN.md</a>: install, settings, operations, troubleshooting.</li>
+  <li><a href="../../docs/DEVELOPER.md">docs/DEVELOPER.md</a>: enroll, verify, remove, switch.</li>
+  <li><a href="../../SPEC.md">SPEC.md</a>: what it answers, what it refuses, acceptance.</li>
+  <li><a href="../../ARCH.md">ARCH.md</a>: package map, dependency rule, ports.</li>
+  <li><a href="../../ENTITIES.md">ENTITIES.md</a>: tables, rollups, retention.</li>
+  <li><a href="../../UI.md">UI.md</a>: screens and API.</li>
+  <li><a href="../../BENCH.md">BENCH.md</a>: the 1M-row benchmark.</li>
+</ul>
+      </div>
+      <nav class="pager" aria-label="Page navigation"><a class="prev" href="glossary.html"><small>Previous</small><strong>Glossary</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page"><h2>On this page</h2><a href="#map">Repository map</a><a href="#commands">Commands</a><a href="#data">Data directory</a><a href="#endpoints">HTTP surface</a><a href="#benchmark">Benchmark</a><a href="#quality">Quality gates</a><a href="#source-list">Source documents</a></aside>
+  </main>
+</div>
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="index.html">cardo-flash docs</a>
+    <span class="sep">·</span>
+    <a href="../../landing/index.html">Product page</a>
+    <span class="sep">·</span>
+    <a href="../../docs/ADMIN.md">Admin source</a>
+    <span class="sep">·</span>
+    <a href="../../docs/DEVELOPER.md">Developer source</a>
+    <span class="footer-note">Version 0.2.0 · self-hosted · no per-person ranking</span>
+  </div>
+</footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>

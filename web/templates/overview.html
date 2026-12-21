@@ -1,0 +1,92 @@
+{{define "content"}}
+    <section id="view-overview" class="view">
+      <div class="view-head">
+        <div><h1 id="ovTitle">{{.VM.WeekLabel}}</h1><p class="sub" id="ovSub">{{safe .VM.Sub}}</p></div>
+        <div class="view-tools"><span class="tag"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-clock"/></svg>data as of {{.VM.Health.DataAsOf}}</span><button class="btn sm ghost" type="button" id="customizeOpen" data-drawer-hide aria-controls="customize" aria-expanded="false"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-sliders"/></svg>Customize</button></div>
+      </div>
+      {{if .VM.Empty}}
+      <div class="states">
+        <div class="state">
+          {{if .VM.HasEnrollments}}
+          <h3>No sessions in {{.VM.WeekLabel}}</h3>
+          <div class="empty">Nobody ran Claude Code this week. Step back with ‹ to an earlier week, or check the collector health below.</div>
+          {{else}}
+          <h3>No sessions yet</h3>
+          <div class="empty">{{.EnrollEmptyCopy}}</div>
+          <p class="hint"><a href="/settings#settings-invites">Create a one-time developer invite in Settings → Developers</a>.</p>
+          <p class="hint">A developer runs the invite once; it downloads the same release, enrolls, and removes the binary.</p>
+          {{end}}
+        </div>
+      </div>
+      {{end}}
+      {{range .Runs}}{{if eq .Kind "measures"}}
+      <div class="measures"{{if .ID}} id="{{.ID}}"{{end}}>
+        {{range .Items}}{{template "w-card" .}}{{end}}
+      </div>{{else if eq .Kind "strip"}}
+      <div class="strip compact"{{if .ID}} id="{{.ID}}"{{end}}>
+        {{range .Items}}{{template "w-kpi" .}}{{end}}
+      </div>{{else if eq .Kind "grid"}}
+      <div class="wgrid">{{range .Items}}{{template "w-panel" .}}{{end}}</div>{{else}}{{range .Items}}{{if eq .Kind "insights"}}
+      <div class="insights" id="insights" data-w="{{.ID}}" data-size="{{.Size}}">{{range $.VM.Insights}}<button class="insight {{.Tone}}" data-measure="{{.Measure}}" {{navattr .Href}}><span class="i-ico"><svg class="ico " aria-hidden="true"><use href="#{{.Icon}}"/></svg></span><span class="i-copy"><b>{{.Title}}</b><p>{{.Text}}</p></span><span class="i-arrow"><svg class="ico " aria-hidden="true"><use href="#i-external"/></svg></span></button>{{end}}</div>{{else if eq .Kind "changed"}}
+      <div class="w-block" data-w="{{.ID}}" data-size="{{.Size}}">
+      <div class="section-head"><h2><svg class="ico" aria-hidden="true"><use href="#i-activity"/></svg>What changed</h2><span class="hint">Money: <a href="/spend?week={{$.VM.Week}}">Spend</a> · how the team works: <a href="/workflow?week={{$.VM.Week}}">Workflow</a></span></div>
+      <div class="changed" id="changed" style="margin-top:0">
+        <div class="change-col"><h3><svg class="ico " aria-hidden="true"><use href="#i-activity"/></svg>Spread this week</h3>{{range $.VM.Changed.Spread}}<button class="change-row" data-nav="{{.Href}}"><span><b>{{.Name}}</b> <em>{{.Sub}}</em></span><b>{{.Right}}</b></button>{{end}}{{if $.VM.Changed.SpreadNote}}<p class="hint">{{$.VM.Changed.SpreadNote}}</p>{{end}}</div>
+        <div class="change-col"><h3><svg class="ico " aria-hidden="true"><use href="#i-eye"/></svg>Went quiet</h3>{{range $.VM.Changed.Quiet}}<button class="change-row" data-nav="{{.Href}}"><span><b>{{.Name}}</b> <em>{{.Sub}}</em></span><b>{{.Right}}</b></button>{{end}}{{if $.VM.Changed.QuietNote}}<p class="hint">{{$.VM.Changed.QuietNote}}</p>{{end}}</div>
+        <div class="change-col"><h3><svg class="ico " aria-hidden="true"><use href="#i-users"/></svg>New enrollments</h3>{{range $.VM.Changed.Enrolled}}<button class="change-row" data-nav="{{.Href}}"><span><b>{{.Name}}</b> <em>{{.Sub}}</em></span><b>{{.Right}}</b></button>{{end}}</div>
+      </div>
+      </div>{{else if eq .Kind "top"}}
+      <div class="w-block" data-w="{{.ID}}" data-size="{{.Size}}">{{if $.Top}}
+      <div class="section-head"><h2><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Artifacts this week</h2><button class="link" data-nav="/artifacts">View all →</button></div>
+      <table class="table" id="miniArtifacts"><thead><tr><th>Artifact</th><th>Kind</th><th class="r">People</th><th class="r">Share</th><th class="r">Uses</th><th class="r">First</th></tr></thead><tbody>
+        {{range $.Top}}<tr data-artifact="{{.Name}}"><td class="name" title="{{.Name}}"><a class="rowlink" href="{{.Href}}"><b>{{.Name}}</b></a> {{if eq .Scope "org"}}<span class="pill org">org</span>{{else if eq .Scope "home"}}<span class="pill home">home</span>{{end}}</td><td class="kind"><svg class="ico ico-sm" aria-hidden="true"><use href="#{{.KindIcon}}"/></svg>{{.Kind}}</td><td class="r">{{.People}}</td><td class="r">{{.Share}}</td><td class="r">{{.Uses}}</td><td class="r muted">{{.First}}</td></tr>{{end}}
+      </tbody></table>
+      {{end}}</div>{{else}}
+      {{template "w-panel" .}}{{end}}{{end}}{{end}}{{end}}
+      <p class="page-foot">{{safe .FloorNote}}</p>
+      <div class="health" id="healthBlock" hidden>
+        <div class="h-row"><span class="h-k">Data as of</span><b>{{.VM.Health.DataAsOf}}</b> — last rollup</div>
+        <div class="h-row"><span class="h-k">Volume</span>{{.VM.Health.Volume}}</div>
+        {{range .VM.Health.Rows}}<div class="h-row"><span class="h-k">{{.Key}}</span>{{.Value}}</div>{{end}}
+      </div>
+      {{template "customize" $}}
+    </section>
+{{end}}
+
+{{define "w-card"}}{{with .Measure}}<button class="measure" data-measure="{{.Key}}" {{navattr .Href}} style="--metric:{{cssvar .Color}};--metric-soft:{{cssvar .Soft}}" title="{{.Def}}" data-w="{{$.ID}}" data-size="{{$.Size}}">
+          <div class="m-head"><span class="m-ico"><svg class="ico " aria-hidden="true"><use href="#{{.Icon}}"/></svg></span><div class="m-name"><span>{{.Label}}</span><em>{{.Sub}}</em></div><span class="m-week">{{$.WeekTag}}</span></div>
+          <div class="m-value">{{.ValueText}}</div>
+          <div class="m-vol">{{safe .Vol}}</div>
+          <div class="m-foot"><span class="m-delta{{if .DeltaGood}} good{{end}}{{if .DeltaBad}} bad{{end}}" title="{{.DeltaText}}"><svg class="ico " aria-hidden="true"><use href="#{{.DeltaIcon}}"/></svg> {{.DeltaText}}</span>{{$.SparkSVG}}</div>
+        </button>{{end}}{{end}}
+
+{{define "w-kpi"}}{{with .Measure}}<div class="kpi" role="button" tabindex="0" {{navattr .Href}} title="{{.Def}}" data-w="{{$.ID}}" data-size="{{$.Size}}"><b>{{.ValueText}}</b><span>{{.Label}}</span><em>{{.DeltaText}} · {{plain .Vol}}</em></div>{{end}}{{end}}
+
+{{define "w-panel"}}<div class="panel chart-panel widget w-{{.Size}}" data-w="{{.ID}}" data-size="{{.Size}}"{{if .Measure}} style="--metric:{{cssvar .Measure.Color}};--series:{{cssvar .Measure.Color}}"{{end}}>
+        <div class="panel-head"><h2><svg class="ico" aria-hidden="true"><use href="#{{.Icon}}"/></svg>{{if .Href}}<a class="w-title" {{navattr .Href}} href="{{.Href}}">{{.Title}}</a>{{else}}{{.Title}}{{end}}{{if or .Def .Hint}}<span class="info" tabindex="0" role="note" aria-label="{{.Def}}{{if and .Def .Hint}} · {{end}}{{.Hint}}" data-info="{{.Def}}{{if and .Def .Hint}} · {{end}}{{.Hint}}">ⓘ</span>{{end}}</h2></div>
+        {{if .Empty}}<div class="empty">{{.Empty}}</div>{{else if .Stories}}<ul class="stories">{{range .Stories}}<li><a class="story {{.Tone}}" data-story="{{.Kind}}" href="{{.Href}}" {{navattr .Href}}><span class="s-ico"><svg class="ico ico-sm" aria-hidden="true"><use href="#{{.Icon}}"/></svg></span><span class="s-copy"><b>{{.Title}}</b><em>{{.Text}}</em></span><svg class="ico ico-sm s-go" aria-hidden="true"><use href="#i-external"/></svg></a></li>{{end}}</ul>{{else}}{{.ChartSVG}}{{if .Legend}}<div class="w-legend">{{range .Legend}}<span><i style="--s:{{cssvar .Color}}"></i>{{.Label}}</span>{{end}}</div>{{end}}{{end}}
+        {{if .Vol}}<p class="w-vol">{{safe .Vol}}</p>{{end}}
+      </div>{{end}}
+
+{{define "customize"}}
+      <aside class="drawer customize" id="customize" role="dialog" aria-modal="false" aria-labelledby="customizeTitle" hidden data-drawer-hide data-layout="{{.LayoutJSON}}" data-default="{{.DefaultJSON}}" data-sponsor="{{.SponsorJSON}}">
+        <div class="drawer-head">
+          <b id="customizeTitle">Customize the overview</b>
+          <button class="icon-btn" type="button" data-cust="close" aria-label="Close without saving"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="drawer-body">
+          <p class="hint cust-intro">One layout for every admin browser, saved on the server. S is a third of the row, M half, L the whole row; a measure is a number at S, a card at M and its 12-week chart at L. Changes show after you save.</p>
+          <div class="cust-section"><h3>On the overview</h3><ol class="cust-list" id="custList"></ol></div>
+          <div class="cust-section"><h3>Add a widget</h3><div class="gallery" id="custGallery">
+            {{range .Gallery}}<div class="g-card" data-gid="{{.ID}}" data-title="{{.Title}}" data-icon="{{.Icon}}" data-sizes="{{range $i, $s := .Sizes}}{{if $i}},{{end}}{{$s}}{{end}}"><div class="g-head"><svg class="ico ico-sm" aria-hidden="true"><use href="#{{.Icon}}"/></svg><b>{{.Title}}</b><em>{{.Group}}</em></div><p>{{.Def}}</p><div class="g-foot"><span class="g-sizes">{{range .Sizes}}<span>{{.}}</span>{{end}}</span><button class="btn sm" type="button" data-cust="add">Add</button></div></div>{{end}}
+          </div></div>
+        </div>
+        <div class="cust-foot">
+          <button class="btn sm ghost" type="button" data-cust="reset">Reset to default</button>
+          <button class="btn sm ghost" type="button" data-cust="sponsor">Sponsor layout</button>
+          <span class="cust-status" id="custStatus" role="status"></span>
+          <button class="btn sm ghost" type="button" data-cust="close">Cancel</button>
+          <button class="btn sm primary" type="button" data-cust="save">Save layout</button>
+        </div>
+      </aside>
+{{end}}

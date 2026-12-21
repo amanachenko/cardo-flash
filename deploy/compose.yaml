@@ -1,0 +1,63 @@
+# cardo-flash with Caddy in front. See README.md in this folder for the steps.
+#
+#   cp .env.example .env        # then set the host name and version
+#   docker compose run --rm cardo-flash init
+#   docker compose up -d
+#
+# Only Caddy publishes ports. The server listens on the Compose network alone, and its data
+# (database, salt, tokens) lives in the cardo-flash_data volume.
+name: cardo-flash
+
+x-build: &build
+  context: ..
+  dockerfile: deploy/Dockerfile
+  args:
+    VERSION: ${CARDO_FLASH_VERSION:?set CARDO_FLASH_VERSION in .env}
+    PUBLIC_URL: https://${CARDO_FLASH_HOST:?set CARDO_FLASH_HOST in .env}
+
+services:
+  cardo-flash:
+    build: { <<: *build, target: server }
+    image: cardo-flash:${CARDO_FLASH_VERSION}
+    environment:
+      CARDO_FLASH_BIND: 0.0.0.0
+      CARDO_FLASH_PORT: "8080"
+      CARDO_FLASH_PUBLIC_URL: https://${CARDO_FLASH_HOST}
+      CARDO_FLASH_BASE_URL: https://${CARDO_FLASH_HOST}/releases
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "3" }
+
+  caddy:
+    build: { <<: *build, target: web }
+    image: cardo-flash-web:${CARDO_FLASH_VERSION}
+    environment:
+      CARDO_FLASH_SITE: ${CARDO_FLASH_SITE:-${CARDO_FLASH_HOST}}
+      CARDO_FLASH_TLS: ${CARDO_FLASH_TLS:-}
+      CARDO_FLASH_TRUSTED_PROXIES: ${CARDO_FLASH_TRUSTED_PROXIES:-}
+    ports:
+      - "${CARDO_FLASH_HTTP_PORT:-80}:80"
+      - "${CARDO_FLASH_HTTPS_PORT:-443}:443"
+    volumes:
+      - ${CARDO_FLASH_CERTS:-./certs}:/certs:ro
+      - caddy-data:/data
+    depends_on:
+      cardo-flash: { condition: service_healthy }
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "2" }
+
+volumes:
+  data:
+  caddy-data:

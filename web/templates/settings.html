@@ -1,0 +1,152 @@
+{{define "content"}}
+    <section id="view-settings" class="view">
+      <div class="view-head">
+        <div><h1>Settings</h1><p class="sub">Every tunable lives here; every change is audited. Secrets are write-only.</p></div>
+      </div>
+      {{if .Notice}}<div class="toast" role="status" style="position:static;transform:none;display:inline-block;background:var(--accent);color:#fff;margin:0 0 12px">{{.Notice}}</div>{{end}}
+      <div class="setnav">
+        <a href="#settings-server">Server</a><a href="#settings-teams">Teams</a><a href="#settings-floor">Floor</a><a href="#settings-artifacts">Artifacts</a>
+        <a href="#settings-costs">Costs</a><a href="#settings-github">GitHub</a><a href="#settings-invites">Developers</a><a href="#settings-links">Personal pages</a><a href="#settings-danger">Danger</a>
+      </div>
+
+      <div class="set-group" id="settings-server">
+        <div><h3><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Server &amp; admin</h3><p>One server per developer; a second server is refused unless the binding is switched. The admin token opens this page and is separate from developer invites.</p></div>
+        <div class="set-body">
+          <div class="field"><label>Server URL</label><input class="input" value="{{.VM.ServerURL}}" readonly></div>
+          {{if .VM.PlainHTTP}}<p class="hint" id="plainHTTP"><b>Developers cannot enroll with this address.</b> It is plain http to another machine, and the enrollment would carry their email and the ingest token unencrypted. Set an https public URL below; the Compose setup puts Caddy in front for that. Plain http works only on this same machine.</p>{{end}}
+          <div class="field"><label>Public URL</label>
+            <form method="post" action="/api/settings/server" class="inline-form">
+              <input class="input" name="public_url" value="{{.VM.PublicURL}}" placeholder="https://cardo.example.com">
+              <button class="btn sm ghost" type="submit">Save</button>
+            </form>
+            <span class="hint">used in invite and personal links; set this when the server is behind a TLS proxy</span>
+          </div>
+          <div class="field"><label>Design</label>
+            <form method="post" action="/api/settings/server" class="inline-form">
+              <div class="radio">
+                <label><input type="radio" name="ui_design" value="classic" {{if ne .VM.Design "studio"}}checked{{end}}> Classic</label>
+                <label><input type="radio" name="ui_design" value="studio" {{if eq .VM.Design "studio"}}checked{{end}}> Studio</label>
+              </div>
+              <button class="btn sm ghost" type="submit">Save</button>
+            </form>
+            <span class="hint">Changes how every page looks for everyone; nothing else changes.</span>
+          </div>
+          <div class="field"><label>Server id</label><input class="input" value="{{.VM.ServerID}}" readonly></div>
+          <div class="field"><label>Admin token</label><span class="status {{if .VM.AdminSet}}set{{else}}off{{end}}">{{if .VM.AdminSet}}set{{else}}not set{{end}}</span>
+            <form method="post" action="/api/settings/server" class="inline-form"><input type="hidden" name="admin_token" value="rotate"><button class="btn sm ghost" type="submit">Rotate</button></form></div>
+          {{if .VM.AdminRotated}}<div class="cmd"><code>{{.VM.AdminRotated}}</code></div><p class="hint"><b>Shown once.</b> The old admin token stops working immediately. Existing developer enrollments are unaffected.</p>{{end}}
+          <p class="hint">The admin token is printed once by the installer and stored on the server; it is never shown again. It does not enroll a developer; use a one-time invite below. The enroll command writes <b>~/.cardo-flash/client.json</b>; a second server aborts unless <b>--switch</b>.</p>
+        </div>
+      </div>
+
+      <div class="set-group" id="settings-teams">
+        <div><h3><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>Teams</h3><p>Teams are built from people who enrolled from this server. Upload <b>email,team</b> or <b>email,team,area</b>: each address is hashed on arrival and never stored. You see how many people each team has, never who.</p></div>
+        <div class="set-body">
+          <div class="field"><label>Teams CSV</label>
+            <form method="post" action="/api/teams" enctype="multipart/form-data" class="inline-form"><input class="input" type="file" name="csv" accept=".csv"><button class="btn sm ghost" type="submit">Upload</button></form>
+            <span class="hint">rows read, hashed, matched, not enrolled</span></div>
+          <div class="field"><label>Roster</label><span class="hint">{{safe .VM.TeamCounts}}</span></div>
+          <table class="roster" id="teamTotals"><thead><tr><th>Team</th><th class="r">People</th></tr></thead><tbody>
+            {{range .VM.Teams}}<tr><td>{{if .Team}}<b>{{.Team}}</b>{{else}}<span class="muted">no team yet</span>{{end}}</td><td class="r">{{.People}}</td></tr>{{end}}
+          </tbody></table>
+          <p class="hint">{{.RosterNote}}</p>
+        </div>
+      </div>
+
+      <div class="set-group" id="settings-floor">
+        <div><h3><svg class="ico" aria-hidden="true"><use href="#i-database"/></svg>Floor and retention</h3><p>The smallest group whose names may be shown, and how long raw events are kept. Five is the default and the lowest it can go; you can raise it.</p></div>
+        <div class="set-body">
+          <form method="post" action="/api/settings/floor">
+            <div class="field"><label>Floor</label><input class="input" type="number" name="min_group_size" min="5" value="{{.VM.Floor}}"><span class="hint">minimum and default 5 people · below it a name folds into <b>other</b></span></div>
+            <div class="field"><label>Retention days</label><input class="input" type="number" name="retention_days" value="{{.VM.Retention}}"><span class="hint">raw events · weekly rollups are kept forever</span></div>
+            <button class="btn sm ghost" type="submit">Save</button>
+          </form>
+          <p class="hint">A team below the floor has no row at all; the screen says why, once.</p>
+        </div>
+      </div>
+
+      <div class="set-group" id="settings-artifacts">
+        <div><h3><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg>Artifacts</h3><p>Which names are the organization's own and which public tools are third-party. Home-grown names are shown only once five people use them.</p></div>
+        <div class="set-body">
+          <form method="post" action="/api/settings/artifacts">
+            <div class="field"><label>Org patterns</label><textarea class="input" name="org_artifacts" rows="3">{{.VM.OrgPatterns}}</textarea></div>
+            <div class="field"><label>Third-party patterns</label><textarea class="input" name="third_party_artifacts" rows="3" placeholder="{{.VM.ThirdDflt}}">{{.VM.ThirdParty}}</textarea><p class="hint">Public tools, labelled Third-party rather than Home-grown. Empty uses the list shown. Like home-grown names, they are named only once five people use them.</p></div>
+            <button class="btn sm ghost" type="submit">Save</button>
+          </form>
+          <p class="hint">Rollouts and changes to what people already use are recorded on <a href="/artifacts/rollouts">Artifacts › Rollouts and changes</a>; hand entries on the <a href="/timeline">Timeline</a>.</p>
+        </div>
+      </div>
+
+      <div class="set-group" id="settings-costs">
+        <div><h3><svg class="ico" aria-hidden="true"><use href="#i-dollar"/></svg>Costs</h3><p>Bundled price table by default. OpenRouter sync is opt-in: one request to the public OpenRouter model list when the server starts and when you click Sync now. It sends nothing about the organization.</p></div>
+        <div class="set-body">
+          <form method="post" action="/api/settings/costs">
+            <div class="radio">
+              <label><input type="radio" name="pricing_source" value="bundled" {{if eq .VM.PricingSource "bundled"}}checked{{end}}> Bundled table</label>
+              <label><input type="radio" name="pricing_source" value="openrouter" {{if eq .VM.PricingSource "openrouter"}}checked{{end}}> OpenRouter sync</label>
+            </div>
+            <button class="btn sm ghost" type="submit">Save</button>
+          </form>
+          <div class="field"><label>Last sync</label><span class="hint" id="priceSync">{{.VM.PricingSync}}{{if .VM.PricingStale}} · <span class="pill folded">stale</span>{{end}}</span>
+            <form method="post" action="/api/pricing/sync" class="inline-form"><button class="btn sm ghost" type="submit">Sync now</button></form></div>
+          <p class="hint">A failed sync keeps the old table and marks it <b>stale</b>. A model missing from both sources is <b>unpriced</b>, never $0.00.</p>
+        </div>
+      </div>
+
+      <div class="set-group" id="settings-github">
+        <div><h3><svg class="ico" aria-hidden="true"><use href="#i-branch"/></svg>GitHub</h3><p>Commit and PR detail for the repositories you list, read from github.com when you click Sync now; titles, code and authors are not stored.</p></div>
+        <div class="set-body">
+          <form method="post" action="/api/settings/github">
+            <div class="field"><label>Token</label><span class="status {{if .VM.GitTokenSet}}set{{else}}off{{end}}">{{if .VM.GitTokenSet}}set{{else}}not set{{end}}</span>
+              <input class="input" type="password" name="git_token" placeholder="replace token" autocomplete="off"></div>
+            <div class="field"><label>Repositories</label><input class="input" name="git_repos" value="{{.VM.GitRepos}}"></div>
+            <div class="field"><label>Commit source</label>
+              <select class="input" name="commit_source">
+                <option value="otel"{{if ne .VM.CommitSource "git"}} selected{{end}}>OTel counters</option>
+                <option value="git"{{if eq .VM.CommitSource "git"}} selected{{end}}>Git history</option>
+              </select></div>
+            <button class="btn sm ghost" type="submit">Save</button>
+          </form>
+          <div class="field"><label>Last sync</label><span class="hint" id="gitSync">{{.VM.GitSync}}</span>
+            <form method="post" action="/api/git/sync" class="inline-form"><button class="btn sm ghost" type="submit">Sync now</button></form></div>
+        </div>
+      </div>
+
+      <div class="set-group" id="settings-invites">
+        <div><h3><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>Developers</h3><p>Each invite is a one-time link for one developer. It expires in seven days, can be revoked, and cannot open this admin page. Only its hash is stored, and the table shows whether it was used, never by whom.</p></div>
+        <div class="set-body">
+          <table class="roster" id="inviteTable"><thead><tr><th>Label</th><th>Created</th><th>Expires</th><th>State</th><th></th></tr></thead><tbody>
+            {{range .VM.Invites}}<tr><td><b>{{.Label}}</b></td><td>{{.Created}}</td><td>{{.Expires}}</td><td><span class="status {{if eq .State "active"}}set{{else}}off{{end}}">{{.State}}</span></td><td class="r">
+              {{if .Revocable}}<form method="post" action="/api/enroll-invites/revoke" class="inline-form"><input type="hidden" name="id" value="{{.ID}}"><button class="btn sm ghost" type="submit">Revoke</button></form>{{else}}<span class="muted">—</span>{{end}}
+            </td></tr>{{end}}
+          </tbody></table>
+          <form method="post" action="/api/enroll-invites" class="inline-form">
+            <input class="input" name="label" placeholder="who is this for? (e.g. Sam, backend)" aria-label="Invite label">
+            <button class="btn sm ghost" type="submit">Create one-time invite</button>
+          </form>
+          {{if .VM.MintedInvite}}<div class="cmd"><code>{{.VM.MintedInvite}}</code></div><p class="hint"><b>Shown once.</b> Send it to the developer; it cannot be viewed again.</p>{{end}}
+          <p class="hint">An invite enrolls one machine, with the email the developer types. The server does not check that the email is theirs, so send each invite only to the person it is for. An invite cannot open this admin page.</p>
+          <p class="hint">The developer runs the link once. It downloads the same release, enrolls this machine, and deletes the binary. No shared server token is sent to developers.</p>
+        </div>
+      </div>
+
+      <div class="set-group" id="settings-links">
+        <div><h3><svg class="ico" aria-hidden="true"><use href="#i-external"/></svg>Personal pages</h3><p>Each person's own page shows their week against their own past. Only they get its link.</p></div>
+        <div class="set-body">
+          <p class="hint">The enroll command prints the link on the person's machine, once. If they lose it or share it by mistake, they ask for a new one from that machine, and the old one stops opening:</p>
+          <div class="cmd"><code>curl -fsSL {{.VM.ServerURL}}/enroll.sh | sh -s -- --me</code></div>
+          <p class="hint">Nothing on this page can make, list or open a person's link. The server keeps only hashes of the link and of the key the person's machine uses to ask for a new one.</p>
+        </div>
+      </div>
+
+      <div class="set-group" id="settings-danger">
+        <div><h3><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>Danger</h3><p>Export the database, or remove the service. Data lives in one SQLite file.</p></div>
+        <div class="set-body">
+          <div class="field"><label>Export</label>
+            <form method="post" action="/api/settings/export" class="inline-form"><button class="btn sm ghost" type="submit">Export DB</button></form>
+            <span class="hint">VACUUM INTO · one file{{if .VM.ExportPath}} · <b>{{.VM.ExportPath}}</b>{{end}}</span></div>
+          <div class="field"><label>Uninstall</label><button class="btn sm ghost" data-action="uninstall">Show command</button><span class="hint">stops the service; <b>--purge</b> deletes data</span></div>
+        </div>
+      </div>
+    </section>
+{{end}}

@@ -1,0 +1,34 @@
+{{define "content"}}
+    <section id="view-timeline" class="view">
+      <div class="view-head">
+        <div><h1>Timeline</h1><p class="sub">{{safe .VM.Sub}}</p></div>
+      </div>
+      <div class="panel" id="timelineLanes">
+        {{template "panelhead" (head "i-clock" "What changed, and when" "Twelve weeks up to the week on screen. Claude Code: the weeks a different version became the one most people ran, read from the data; red where that version read clearly less from cache than every other. Rollouts and Changes: the organization's record on the Artifacts page, each opening its own page. Hand entries: other events, such as a team event, typed in here. A ring marks two changes in one week: a before/after across that week cannot separate them.")}}
+        {{if .LanesSVG}}<div class="chart-panel">{{.LanesSVG}}</div>{{end}}
+        {{if .VM.LanesNote}}<p class="tl-lanes-note"><span class="tl-alert-dot" aria-hidden="true"></span>{{safe .VM.LanesNote}}</p>{{end}}
+      </div>
+      <div class="panel" id="timeline">
+        {{template "panelhead" (head "i-file" "Rollouts, changes and hand entries" "Oldest first. A rollout: how many people used it in the week on screen, and the measure its page opens on, in sessions with it and the same people's other sessions. A change: that measure in the four weeks before it and the weeks after, then the same people's other sessions as the check. Each opens its own page with the rest. A hand entry is shown, never judged." "/artifacts/rollouts" "Rollouts and changes")}}
+        {{if .VM.Markers}}<table class="bt tl-table"><thead><tr><th>When</th><th>Change</th><th>Kind</th><th>What the data says</th>{{if not .Demo}}<th></th>{{end}}</tr></thead><tbody>
+          {{range .VM.Markers}}<tr>
+            <td class="tl-day">{{.WeekLabel}} · {{.Day}}</td>
+            <td>{{if .What}}<span class="tl-what">{{.What}}</span>{{end}}{{if .Href}}<a href="{{.Href}}"><b>{{.Title}}</b></a>{{else}}<b>{{.Title}}</b>{{end}}{{if .Note}}<span class="tl-note">{{.Note}}</span>{{end}}{{if .Warning}}<span class="tl-warn">Two changes in one week. {{.Warning}}</span>{{end}}</td>
+            <td class="tl-kind">{{.Kind}}</td>
+            <td class="tl-says">{{if .Judgement}}{{safe .Judgement}}{{else if eq .Kind "hand entry"}}no judgement{{end}}</td>
+            {{if not $.Demo}}<td class="r">{{if .ID}}<form method="post" action="/api/timeline/delete" class="inline-form"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="back" value="/timeline"><button class="btn sm ghost" type="submit" aria-label="Delete {{.Title}}">Delete</button></form>{{end}}</td>{{end}}
+          </tr>{{end}}
+        </tbody></table>{{else}}<p class="bt-empty">No change recorded yet.</p>{{end}}
+        {{if .VM.Versions}}<details class="more"><summary>Claude Code versions, week by week ({{len .VM.Versions}})</summary>
+        <table class="bt tl-table"><tbody>{{range .VM.Versions}}<tr><td class="tl-day">{{.WeekLabel}} · {{.Day}}</td><td><b>{{.Title}}</b><span class="tl-note">{{.Note}}</span></td></tr>{{end}}</tbody></table></details>{{end}}
+        <form method="post" action="/api/timeline" class="tl-add" id="timelineAdd"><fieldset{{if .Demo}} disabled{{end}}>
+          <input type="hidden" name="back" value="/timeline">
+          <input class="input" name="day" type="date" required aria-label="day">
+          <input class="input" name="title" placeholder="what happened (a team event, a policy)" required aria-label="what happened">
+          <input class="input" name="note" placeholder="note" aria-label="note">
+          <button class="btn sm" type="submit">+ Add a hand entry</button>
+        </fieldset></form>
+        <p class="tl-hint">{{if .Demo}}The form works on the live data: a demo is never written to. {{end}}A change to a skill, a rule file, a CLAUDE.md or the managed settings goes on <a href="/artifacts/rollouts#changeForm">Rollouts and changes</a>, so it links to what changed.</p>
+      </div>
+    </section>
+{{end}}

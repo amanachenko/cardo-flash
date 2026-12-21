@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read the dashboard · Cardo Flash docs</title>
+<meta name="description" content="A plain-language guide to every number and screen in Cardo Flash, including whether a rollout helped and the private personal page.">
+<meta property="og:title" content="Read the dashboard">
+<meta property="og:description" content="A plain-language guide to every number and screen in Cardo Flash, including whether a rollout helped and the private personal page.">
+<meta property="og:image" content="assets/logo.svg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Cardo Flash documentation home">
+      <img src="assets/mark.svg" alt="">
+      <span>cardo</span><b>flash</b>
+      <span class="docs-tag">Docs</span>
+    </a>
+    <nav class="top-nav" aria-label="Top">
+      <a href="../../landing/index.html">Product</a>
+      <a href="../../README.md">README</a>
+      <a href="index.html">Documentation</a>
+    </nav>
+    <button class="menu" id="menu" type="button" aria-label="Open page menu" aria-expanded="false" aria-controls="sidebar"><span></span></button>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation"><button class="sidebar-close" id="side-close" type="button" aria-label="Close menu">×</button><div class="side-search"><label for="filter">Filter pages</label><input id="filter" type="search" placeholder="Type a topic" autocomplete="off"></div><div class="side-group" data-group="Start here"><h2>Start here</h2><a href="index.html">Documentation home</a><a href="what-is.html">What Cardo Flash is</a><a href="glossary.html">Glossary</a></div><div class="side-group" data-group="Set up"><h2>Set up</h2><a href="admin-install.html">Install the server</a><a href="connect-developer.html">Connect a developer</a></div><div class="side-group" data-group="Use it"><h2>Use it</h2><a href="dashboard.html" aria-current="page">Read the dashboard</a><a href="settings.html">Settings</a><a href="privacy.html">What is stored</a></div><div class="side-group" data-group="Keep it running"><h2>Keep it running</h2><a href="operations.html">Backups and upgrades</a><a href="troubleshooting.html">Fix a problem</a></div><div class="side-group" data-group="Reference"><h2>Reference</h2><a href="reference.html">Technical reference</a></div><div class="side-empty" id="side-empty">No page matches that word.</div><div class="side-foot">cardo-flash 0.2.0<br>self-hosted documentation</div></aside>
+  <main class="doc-main" id="content">
+    <article class="doc">
+      <div class="crumb"><a href="index.html">Docs</a> <span aria-hidden="true">/</span> Use it</div>
+      <div class="kicker">Use it · the page</div>
+      <h1>Read the dashboard</h1>
+      <p class="lede">The dashboard is a reading tool, not a scoreboard. This page explains what each number means, what sits beside it, and what you should not conclude from it.</p>
+      <div class="doc-body">
+        <div class="callout">
+  <span class="label">Start with the question</span>
+  <p>Do not open the dashboard and look for the biggest number. Pick a question first: who used the artifact, what did the week cost, or did the work change after the artifact arrived. Then find the screen that answers it.</p>
+</div>
+
+<h2 id="top">The top of the page</h2>
+<p>The top bar shows the selected week, the time of the last event, the database size and the version. Use the week picker to move back. The <strong>Data as of</strong> line tells you when the rollups were last rebuilt. A page that looks empty may be a week with no sessions.</p>
+
+<h2 id="overview">Overview: the eight numbers</h2>
+<figure class="screenshot">
+  <img src="assets/screens/overview.png" alt="Overview on the Acme demo: this week's stories, rollout progress, and the cache hit rate with the changes of each week drawn on it.">
+  <figcaption><span>Overview</span><span>Acme demo · Week 17</span></figcaption>
+</figure>
+<p>A new server's Overview opens with the week's stories, the eight numbers below, what changed and the artifacts of the week. The Acme demo in the picture is set up to show its stories, rollout progress and the cache hit rate instead. <strong>Customize</strong> changes which panels show. The eight numbers sit in one row of small charts, and each opens its own page with twelve weeks and the breakdown behind it.</p>
+<table>
+  <thead><tr><th>Number</th><th>What it means</th><th>Read it with</th></tr></thead>
+  <tbody>
+    <tr><td>Active people</td><td>People who sent at least one session this week.</td><td>Enrolled people, and the no-data count.</td></tr>
+    <tr><td>Sessions</td><td>Claude Code sessions with events. This is the unit of work.</td><td>Nothing. It is a count, not a score.</td></tr>
+    <tr><td>Spend</td><td>Measured or estimated Claude Code cost for the week.</td><td>The estimated share and the number of turns.</td></tr>
+    <tr><td>Commits</td><td>Commits reported by Claude Code or the GitHub sync.</td><td>Sessions.</td></tr>
+    <tr><td>Pull requests merged</td><td>PRs merged in the week.</td><td>PRs opened and sessions.</td></tr>
+    <tr><td>Cost per commit</td><td>Spend divided by commits.</td><td>Commits. A cost without a denominator is noise.</td></tr>
+    <tr><td>Failed calls per 100</td><td>Failed tool calls per 100 tool calls.</td><td>Tool calls. The rate must show its volume.</td></tr>
+    <tr><td>Loops and compactions per 100 sessions</td><td>Retry loops and context compactions per 100 sessions.</td><td>Sessions. High values mean sessions are getting stuck.</td></tr>
+  </tbody>
+</table>
+<p>Every rate sits beside the count that produced it. If a number has no volume, treat it as incomplete. A missing signal is shown as &quot;not observed&quot;, not zero. Spend with tokens but no known price is shown as &quot;unpriced models&quot;, not <code>$0.00</code>.</p>
+
+<h2 id="artifacts">Artifacts: what reached people</h2>
+<figure class="screenshot">
+  <img src="assets/screens/artifacts.png" alt="Artifact table with kind, scope, people this week, share of active people and a 12-week trend, and a folded other row.">
+  <figcaption><span>Artifacts</span><span>Named only above the floor</span></figcaption>
+</figure>
+<p>The table has one row per artifact for the week: its name, kind, scope, the people who used it, their share of the active people, and a small twelve-week trend. The scope is one of four labels: <strong>Org</strong> (on your organization's list in Settings), <strong>Home-grown</strong> (made inside the organization), <strong>Third-party</strong> (a public tool such as <code>github</code> or <code>sentry</code>) or <strong>Built-in</strong> (Claude Code's own commands and subagents). The page opens on org and home-grown artifacts; the chips switch to one scope, to dead artifacts (no use in four weeks) or to all of them.</p>
+<p>A home-grown or third-party artifact used by fewer than five people is folded into <code>other</code>. That is not a bug. The name would identify a small group. Official artifacts and Claude Code built-ins stay named because the whole team already knows them.</p>
+<p>Click any row to open the artifact page. The detail page is where you ask whether the artifact helped, and not whether people clicked it.</p>
+
+<h2 id="registry">Rollouts and changes: what you shipped and what you changed</h2>
+<p>The second tab on the Artifacts page is your organization's own record. <strong>Rollouts</strong> lists what you shipped: the artifact, since when, who decided (the organization, for everyone, or teams picking it up themselves), what should improve, and a note. Do not infer a rollout from usage: the list separates &quot;we shipped this&quot; from &quot;someone happened to load it&quot;. Who decided sets how spread reads: for a rollout it is reach, for a team's choice it is a vote.</p>
+<p><strong>Changes to what people already use</strong> is for edits. Claude Code reports which skill, rule file or CLAUDE.md a session loaded, never what the file said, so when someone adds a step to a skill or rewrites the organization's CLAUDE.md, nothing in the data moves. The same goes for the managed settings: turning on tool search or allowing a command leaves no trace in a session's data. Record the change here: what changed (an artifact, the organization's CLAUDE.md, the managed settings, or one repository's CLAUDE.md), the day, and the change in a few words. Example: &quot;7 Apr, deploy-check: Added a staging smoke test step.&quot; Each rollout and change draws a line on every weekly chart and on the Timeline.</p>
+<p><strong>What should improve</strong> picks the measure the artifact's &quot;Did it help?&quot; panel opens on. Leave it on &quot;The usual for its kind&quot; and a skill, a command or a rule file opens on retry loops, anything else on failed calls. Pick a goal when you know it beforehand, for example &quot;Lower cost per prompt&quot; for a skill meant to save tokens. Pick &quot;Something Cardo Flash can't see&quot; for an artifact whose purpose the telemetry cannot show, such as better reviews: the panel then names no main measure and says so. An artifact's page has <strong>Record a change</strong> and <strong>Register as a rollout</strong> buttons that open the form filled in for it.</p>
+<p>Each recorded change has its own page, <strong>Did the change help?</strong> It takes the same people's sessions the change touched and compares the four weeks before it with the weeks after it; the week of the change is left out. A change to an artifact touches the sessions that loaded it. A change to a repository's CLAUDE.md touches the sessions that committed to that repository, the only ones known to work there. Under the numbers sits the check: the same people's other sessions in the same weeks. If those moved just as much, a release or a busy month moved both, and the change is not the reason. Example: &quot;In sessions with deploy-check: 4.7 failed calls per 100 tool calls after the change, 7.4 before&quot;, and under it &quot;Their other sessions in the same weeks: 9.4 after, 8.8 before (+8%)&quot;: the other sessions did not fall, so the change is the likelier reason. The organization's CLAUDE.md loads in every session and the managed settings apply to every session, so their pages have nothing to check against and say so.</p>
+
+<h2 id="detail">An artifact's page: did it help?</h2>
+<figure class="screenshot">
+  <img src="assets/screens/artifact-detail.png" alt="Did it help? on /deploy-check: retry loops per 100 sessions for the same 22 people, with it and without it.">
+  <figcaption><span>An artifact's page</span><span>Direction, not proof</span></figcaption>
+</figure>
+<p>The page opens with when the artifact was first used and how many people use it this week, then who uses it week by week and by area. For an instructions file whose name carries a version (style-v2.md, style-v3.md), a small table shows which version each area loads. Claude Code reports a file by its path, never what it says, so a file that keeps its name shows no versions: record an edit to it as a change.</p>
+<p>The <strong>Did it help?</strong> panel takes the people who use the artifact and compares their sessions with it against their other sessions in the same weeks, over the last eight weeks. The same people in the same weeks: a Claude Code upgrade or a busy month falls on both sides. It needs at least five people; below that it says there are too few to compare. Example: &quot;In sessions with deploy-check, 1.7 retry loops per 100 sessions. In the same people's other sessions, 3.2.&quot; The line under it says who the numbers come from, and the ⓘ beside the sentence says how the two sides were made.</p>
+<p>The panel can show five measures: retry loops, failed calls, compactions, cost per prompt and the tokens every session starts with. It opens on one, the main measure, and it is chosen before anyone looks: retry loops for a command, a skill or an instructions file, failed calls for anything else, or what you said its rollout should improve. The others are under &quot;Other views&quot;. Read the main one first; a difference in another view is not a reason to change your mind about what the artifact was for.</p>
+<p>An instructions file loads in every session, so it has no &quot;without&quot;. For it, the panel compares each person's four weeks before their first load with the four weeks after, and says that learning and upgrades also explain a change. When another change landed in the same week, it warns that the two cannot be told apart.</p>
+<p>When the rollout says the artifact is for something Cardo Flash cannot see, such as a review skill meant for better reviews, no measure is main. One line says so, with the reason behind its ⓘ, and points to merges and reverts on the Delivery page.</p>
+<div class="callout warn">
+  <span class="label">Do not over-read it</span>
+  <p>A drop in failed calls after an artifact arrives is a reason to look closer. It is not proof that the artifact caused the drop. Other changes happened in the same weeks. Use the comparison to start a conversation, then run a longer comparison if the effect matters.</p>
+</div>
+
+<h2 id="spend">Spend, Friction and Timeline</h2>
+<p><strong>Spend</strong> shows the week's cost by week, where it goes by area and team, the share of input read from cache for each Claude Code version, the tokens every session starts with, and the split by model. A Claude Code release that reads less from cache shows as its own line on the cache chart.</p>
+<p><strong>Friction</strong> answers where sessions get stuck. It shows the steps that fail over and over, by tool and repository, and the tool calls a permission stopped. It never splits by team: a team's failure rate would rank its people.</p>
+<p><strong>Timeline</strong> is the one page that puts Claude Code's releases and your own changes side by side. It shows the quarter in four lanes: Claude Code versions, your rollouts, your recorded changes, and other entries you typed in, such as a training session. A Claude Code version that read clearly less from cache than every other is drawn in red, with the numbers under the picture. The list below it says what each rollout and change did: a rollout's reach and the measure its page opens on, with it and without it; a change's measure before and after, with the same people's other sessions as the check, for example &quot;failed calls per 100 tool calls: 7.4 before, 4.7 after (−37%); their other sessions: 8.8 before, 9.4 after&quot;. Every weekly chart in the dashboard draws the rollouts, changes and entries as dark lines with a label, so you can see what else happened the week a number moved. Claude Code versions stay on the Timeline: it ships most weeks, and a line for each would cover every chart.</p>
+
+<h2 id="delivery">Delivery: spend to shipped work</h2>
+<figure class="screenshot">
+  <img src="assets/screens/delivery.png" alt="Delivery screen with pull requests merged, time to merge, reverts and cost per commit, by repository.">
+  <figcaption><span>Delivery</span><span>Per repository, never per person</span></figcaption>
+</figure>
+<p>Delivery shows the week's pull requests merged, the median time to merge, reverts, the Claude-assisted share of commits and the cost per commit. Two weekly charts show pull requests opened and merged, and the hours to merge. The table below has one row per repository, never per person; a repository fewer than five people worked in is folded into &quot;other repositories&quot;. Merges and reverts need the GitHub sync. Without it they read &quot;not observed&quot;, not zero.</p>
+<p>Cost per commit is a starting point. A large refactor and a small copy change do not carry the same cost. Read the number with commit volume and the kind of work in the repository. Cardo Flash does not classify difficulty for you.</p>
+
+<h2 id="me">Your own page</h2>
+<figure class="screenshot">
+  <img src="assets/screens/me.png" alt="The private page of one invented engineer: their week against their own median, and their cost per session over eight weeks.">
+  <figcaption><span>Your page</span><span>Private link, own median</span></figcaption>
+</figure>
+<p>The private page shows your week: sessions, spend, commits, PRs, failed calls, retry loops, compactions per session and the tokens a session starts with. It compares each number with your own eight-week median, not with another person. The link belongs to you. The admin screens do not show this page.</p>
+<p>Below the numbers, <strong>Your last 8 weeks</strong> opens on your cost per session, with your own median as a dashed line. A line on the chart marks a week something changed for you: most of your sessions moved onto or off a Claude Code version that reads less from cache, or the organization rolled something out. A higher cost is not worse on its own; a bigger task costs more. The other views show the tokens your sessions start with, compactions per session and failed calls per 100.</p>
+<p>The page may suggest one thing: an artifact at least five people in your area use, or one of the organization's own, that you have not tried. It is a suggestion, not a score. The product does not rank people and does not tell a manager who is behind.</p>
+
+<h2 id="not-conclude">What not to conclude</h2>
+<ul>
+  <li>High spend is not automatically waste. A hard architecture change can cost more than a week of small fixes.</li>
+  <li>Low artifact use is not automatically failure. The team may not need that skill, or the rollout may not have reached them.</li>
+  <li>&quot;Did it help?&quot; is not a controlled experiment. People choose when to use an artifact, so it shows a direction and a sample size, not proof.</li>
+  <li>A missing number is not zero. &quot;Not observed&quot; means the data did not arrive.</li>
+</ul>
+      </div>
+      <nav class="pager" aria-label="Page navigation"><a class="prev" href="connect-developer.html"><small>Previous</small><strong>Connect a developer</strong></a><a class="next" href="settings.html"><small>Next</small><strong>Settings</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page"><h2>On this page</h2><a href="#top">The top of the page</a><a href="#overview">Overview: the eight numbers</a><a href="#artifacts">Artifacts: what reached people</a><a href="#registry">Rollouts and changes: what you shipped and what you changed</a><a href="#detail">An artifact&#x27;s page: did it help?</a><a href="#spend">Spend, Friction and Timeline</a><a href="#delivery">Delivery: spend to shipped work</a><a href="#me">Your own page</a><a href="#not-conclude">What not to conclude</a></aside>
+  </main>
+</div>
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="index.html">cardo-flash docs</a>
+    <span class="sep">·</span>
+    <a href="../../landing/index.html">Product page</a>
+    <span class="sep">·</span>
+    <a href="../../docs/ADMIN.md">Admin source</a>
+    <span class="sep">·</span>
+    <a href="../../docs/DEVELOPER.md">Developer source</a>
+    <span class="footer-note">Version 0.2.0 · self-hosted · no per-person ranking</span>
+  </div>
+</footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>

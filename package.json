@@ -1,0 +1,11 @@
+{
+  "name": "cardo-flash",
+  "private": true,
+  "description": "Screenshot tooling for the cardo-flash README. The product itself builds with Go.",
+  "scripts": {
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.0"
+  }
+}

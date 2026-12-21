@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" role="img" aria-label="Cardo Flash architecture: Claude Code sends hook events to one server over https, the server builds weekly rollups, and the dashboard reads them">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#eef3f8"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0f172a" flood-opacity=".08"/>
+    </filter>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#dbe4ee" stroke-width=".7"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="520" fill="url(#bg)"/>
+  <rect width="1200" height="520" fill="url(#grid)" opacity=".55"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g transform="translate(64 48)">
+      <rect width="28" height="28" rx="7" fill="#0f172a"/>
+      <path d="M20 9a7 7 0 1 0 0 10" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M16 7l-5 8h4l-2 6 7-9h-4l2-5z" fill="#f8fafc"/>
+      <text x="42" y="19" fill="#0f172a" font-size="18" font-weight="700">cardo-flash</text>
+      <text x="42" y="38" fill="#64748b" font-size="12">one binary · one SQLite file · one page</text>
+    </g>
+
+    <g transform="translate(64 160)" filter="url(#shadow)">
+      <rect width="238" height="150" rx="14" fill="#ffffff" stroke="#dbe4ee"/>
+      <rect x="18" y="18" width="34" height="34" rx="9" fill="#eff6ff" stroke="#bfdbfe"/>
+      <rect x="26" y="26" width="18" height="13" rx="2" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+      <path d="M29 42h12" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="66" y="36" fill="#0f172a" font-size="16" font-weight="700">Claude Code</text>
+      <text x="66" y="54" fill="#64748b" font-size="11">the developer machine</text>
+      <text x="20" y="88" fill="#334155" font-size="12">hooks + OTLP</text>
+      <text x="20" y="108" fill="#64748b" font-size="11">tool calls · failures · tokens</text>
+      <text x="20" y="126" fill="#64748b" font-size="11">sessions · commits · PR counts</text>
+    </g>
+
+    <g transform="translate(390 160)" filter="url(#shadow)">
+      <rect width="280" height="150" rx="14" fill="#0f172a" stroke="#1e3a5f"/>
+      <rect x="18" y="18" width="34" height="34" rx="9" fill="#122036" stroke="#334155"/>
+      <ellipse cx="35" cy="31" rx="9" ry="4" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
+      <path d="M26 31v8c0 2.2 4 4 9 4s9-1.8 9-4v-8" fill="none" stroke="#60a5fa" stroke-width="1.5"/>
+      <text x="66" y="36" fill="#f8fafc" font-size="16" font-weight="700">Cardo Flash server</text>
+      <text x="66" y="54" fill="#94a3b8" font-size="11">Linux · systemd · Go</text>
+      <text x="20" y="88" fill="#dbe7f5" font-size="12">hashes the email once</text>
+      <text x="20" y="108" fill="#94a3b8" font-size="11">stores counts, names, model IDs</text>
+      <text x="20" y="126" fill="#94a3b8" font-size="11">never prompts, code or paths</text>
+      <rect x="18" y="136" width="244" height="1" fill="#24344b"/>
+    </g>
+
+    <g transform="translate(744 160)" filter="url(#shadow)">
+      <rect width="238" height="150" rx="14" fill="#ffffff" stroke="#dbe4ee"/>
+      <rect x="18" y="18" width="34" height="34" rx="9" fill="#ecfdf5" stroke="#a7f3d0"/>
+      <path d="M26 43V32m8 11V24m8 19V36m8 7V29" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="66" y="36" fill="#0f172a" font-size="16" font-weight="700">Weekly rollups</text>
+      <text x="66" y="54" fill="#64748b" font-size="11">week × person × artifact</text>
+      <text x="20" y="88" fill="#334155" font-size="12">precomputed in SQLite</text>
+      <text x="20" y="108" fill="#64748b" font-size="11">raw: 90 days · rollups stay</text>
+      <text x="20" y="126" fill="#64748b" font-size="11">floor: 5 people</text>
+    </g>
+
+    <g transform="translate(1040 160)" filter="url(#shadow)">
+      <rect width="96" height="150" rx="14" fill="#ffffff" stroke="#dbe4ee"/>
+      <circle cx="48" cy="52" r="18" fill="#eff6ff"/>
+      <circle cx="48" cy="52" r="7" fill="none" stroke="#2563eb" stroke-width="2"/>
+      <path d="M48 34v8M48 62v8M30 52h8M58 52h8" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="48" y="94" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">one page</text>
+      <text x="48" y="112" text-anchor="middle" fill="#64748b" font-size="10">private /me</text>
+      <text x="48" y="128" text-anchor="middle" fill="#64748b" font-size="10">for one person</text>
+    </g>
+
+    <g fill="none" stroke="url(#blue)" stroke-width="2">
+      <path d="M302 235h80" marker-end="url(#arrow)"/>
+      <path d="M670 235h66" marker-end="url(#arrow)"/>
+      <path d="M982 235h50" marker-end="url(#arrow)"/>
+    </g>
+    <g fill="#64748b" font-size="10" font-family="Arial, Helvetica, sans-serif">
+      <text x="310" y="224">https</text>
+      <text x="610" y="224">aggregate</text>
+      <text x="1014" y="224">read</text>
+    </g>
+
+    <g transform="translate(64 360)">
+      <line x1="0" y1="0" x2="1040" y2="0" stroke="#cbd5e1" stroke-dasharray="4 8"/>
+      <text x="0" y="24" fill="#64748b" font-size="11">Hooks send their whole payload over https. The server keeps counts and names and drops prompts, code, paths and tool arguments.</text>
+      <text x="0" y="48" fill="#2563eb" font-size="11" font-weight="700">The admin screens never name a person. /me is the one private page.</text>
+    </g>
+    <g transform="translate(64 450)" fill="#64748b" font-size="11">
+      <text>Docker optional · no external database · no hosted tenant · no per-person ranking</text>
+    </g>
+  </g>
+</svg>

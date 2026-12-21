@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is stored · Cardo Flash docs</title>
+<meta name="description" content="What Cardo Flash stores, what it never stores, how the five-person floor works and where the data lives.">
+<meta property="og:title" content="What is stored">
+<meta property="og:description" content="What Cardo Flash stores, what it never stores, how the five-person floor works and where the data lives.">
+<meta property="og:image" content="assets/logo.svg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Cardo Flash documentation home">
+      <img src="assets/mark.svg" alt="">
+      <span>cardo</span><b>flash</b>
+      <span class="docs-tag">Docs</span>
+    </a>
+    <nav class="top-nav" aria-label="Top">
+      <a href="../../landing/index.html">Product</a>
+      <a href="../../README.md">README</a>
+      <a href="index.html">Documentation</a>
+    </nav>
+    <button class="menu" id="menu" type="button" aria-label="Open page menu" aria-expanded="false" aria-controls="sidebar"><span></span></button>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation"><button class="sidebar-close" id="side-close" type="button" aria-label="Close menu">×</button><div class="side-search"><label for="filter">Filter pages</label><input id="filter" type="search" placeholder="Type a topic" autocomplete="off"></div><div class="side-group" data-group="Start here"><h2>Start here</h2><a href="index.html">Documentation home</a><a href="what-is.html">What Cardo Flash is</a><a href="glossary.html">Glossary</a></div><div class="side-group" data-group="Set up"><h2>Set up</h2><a href="admin-install.html">Install the server</a><a href="connect-developer.html">Connect a developer</a></div><div class="side-group" data-group="Use it"><h2>Use it</h2><a href="dashboard.html">Read the dashboard</a><a href="settings.html">Settings</a><a href="privacy.html" aria-current="page">What is stored</a></div><div class="side-group" data-group="Keep it running"><h2>Keep it running</h2><a href="operations.html">Backups and upgrades</a><a href="troubleshooting.html">Fix a problem</a></div><div class="side-group" data-group="Reference"><h2>Reference</h2><a href="reference.html">Technical reference</a></div><div class="side-empty" id="side-empty">No page matches that word.</div><div class="side-foot">cardo-flash 0.2.0<br>self-hosted documentation</div></aside>
+  <main class="doc-main" id="content">
+    <article class="doc">
+      <div class="crumb"><a href="index.html">Docs</a> <span aria-hidden="true">/</span> Use it</div>
+      <div class="kicker">Use it · privacy</div>
+      <h1>What is stored</h1>
+      <p class="lede">Cardo Flash stores counts, names and hashed identities. It does not read the content of your work. This page explains the boundary in plain language.</p>
+      <div class="doc-body">
+        <h2 id="short">The short version</h2>
+<p>Cardo Flash stores counts, artifact names, model names, timestamps and hashed identities. It does not store prompt text, code, file paths, tool parameters, git titles or email addresses. The admin screens never select a person. The only person-level page is a private link that belongs to that person.</p>
+
+<h2 id="table">What is stored and what is not</h2>
+<table>
+  <thead><tr><th>Stored</th><th>Not stored</th></tr></thead>
+  <tbody>
+    <tr><td>Session counts and timestamps</td><td>Prompt text</td></tr>
+    <tr><td>Tool call counts and failed call counts</td><td>Tool arguments or file paths</td></tr>
+    <tr><td>Model names and token counts</td><td>Source code or file contents</td></tr>
+    <tr><td>Artifact names and artifact kinds</td><td>PR titles, descriptions or diffs</td></tr>
+    <tr><td>Spend and estimated cost</td><td>Email addresses in raw form</td></tr>
+    <tr><td>Commit and pull request counters</td><td>Transcripts or chat messages</td></tr>
+    <tr><td>Hashed identities and team labels</td><td>A per-person performance view</td></tr>
+  </tbody>
+</table>
+<p>The hash uses a random salt that is created at install time and stored in the data directory. The same email always maps to the same short code on that server. Without the salt, nobody can find a person's code by hashing their email. A database copied without the salt can still name people in other ways: with the GitHub sync on, its commits can be looked up on GitHub (see the first limit below), and a team label that only one person carries names that person's code.</p>
+
+<h2 id="floor">The floor</h2>
+<p>The default floor is five people. It protects small groups from being identified by a row that contains only one or two people.</p>
+<ul>
+  <li>An artifact used by fewer than five people in a week is shown as <code>other</code>.</li>
+  <li>A team with fewer than five active people has no row at all.</li>
+  <li>Official artifacts and Claude Code built-ins are exempt, because everyone already knows them.</li>
+</ul>
+<p>The owner can raise the floor in Settings. It never goes below five. A raised floor can be set back down to five, so agree any raise in writing. A higher floor hides more, which is the safer direction.</p>
+
+<h2 id="me">The private page</h2>
+<p>Each person can have a private <code>/me</code> link. The link contains a bearer token. The server stores only the SHA-256 hash of that token, not the token itself. The admin screens do not show the page, and nothing in Settings can make one. If the link leaks, the person asks for a new one from the machine they enrolled, with <code>--me</code>, and the old one stops opening.</p>
+<p>Whoever runs the server can still reach a person's page: by reading the database with the salt, or by enrolling a machine under that person's email with an invite. The second gives them a new link and stops the person's own, which is how the person would notice.</p>
+<p>The promise is about screens, not about the database. The person who runs the server can read the database. The product's rule is that no manager's screen shows one person's figures.</p>
+
+<h2 id="limits">Limits to know before you install</h2>
+<p>These are the limits of this version, each with an example and what to do about it.</p>
+<ul>
+  <li><strong>Anyone who can read the server's files can pick out one person.</strong> Someone with the salt and the database can hash <code>sam@example.com</code> and find Sam's rows. With the GitHub sync on, the database alone is enough: a stored commit looked up on GitHub names the author behind a pseudonym. Give shell access, backups and copies of the data directory only to people you would trust with per-person data.</li>
+  <li><strong>An invite trusts whatever email is typed into it.</strong> If Alex runs an invite and types Sam's address, Alex gets Sam's page and Sam's own link stops working. That includes the admin, so pick one who manages none of the people measured. Send each invite only to the person it is for. If someone's link stops working when they did not enroll again, give them a new invite: enrolling again moves their page back to them.</li>
+  <li><strong>Every enrolled machine holds the same ingest token.</strong> It lets a machine send events, not read anything. Anyone who copies it from a settings file can send made-up sessions, and the charts will count them.</li>
+  <li><strong>The GitHub token is stored as plain text in the database.</strong> Use a fine-grained token that can only read the repositories you list.</li>
+  <li><strong>Team totals can be subtracted.</strong> Upload a team CSV, note a team's numbers, then upload one that moves one person out, and the difference is that person's week. Change the CSV when teams change, not to look at the difference.</li>
+  <li><strong>The installers are scripts piped into <code>sh</code>.</strong> The checksum they check comes from the same place as the release, so it catches a broken download, not a changed one. Guard where the release is served like the server itself.</li>
+  <li><strong>A server could answer hooks in ways that change sessions.</strong> Claude Code lets a hook's answer add text Claude reads or stop a compaction. Cardo Flash answers every hook with <code>{"ok":true}</code> and nothing else; a server someone else controls, or a changed release, need not. Enrollment never registers the PermissionRequest hook, whose answer could approve or change a permission request, so no answer can approve a tool call your developers would otherwise have been asked about.</li>
+  <li><strong>Weekly totals per person are kept for good.</strong> Raw events go after the retention period. For each pseudonym and week, its totals, the artifacts it used by name and the repositories it worked in stay, with the enrollment record and the private page's open log. There is no command yet to erase one person, and removing a machine does not tell the server.</li>
+  <li><strong>What the admin declares the organization's is counted at any size.</strong> A name matching the artifact patterns is always named, at any count, and a pattern such as <code>.*</code> would name what one person made. A rollout works the same way: registering a guess at someone's personal skill as a rollout shows "1 of 20 enrolled used it". Keep the patterns to your rolled-out prefix, such as <code>^acme-</code>, and register only real rollouts.</li>
+  <li><strong>The GitHub sync covers everyone who commits to the listed repositories,</strong> enrolled or not, under a pseudonym of their git email. Tell them too.</li>
+  <li><strong>The agent endpoint shares figures with the agent's model provider.</strong> An agent connected to <code>/mcp</code>, such as Claude Code, sends its answers to its model. Connect only one whose provider your organization already trusts with this data.</li>
+  <li><strong>"Did it help?" draws one dot per person</strong> once five people qualify. A dot has no name, but someone who knows that Sam hits far more failed calls than anyone else can tell which dot is Sam's. Read the dots as a spread.</li>
+  <li><strong>The organization's own totals show in any week.</strong> Team and area rows need five active people; the whole organization's numbers do not. In a week with one active person, the Overview shows that person's sessions, spend and failed calls. Enroll at least five people before you show it to anyone.</li>
+  <li><strong>Some breakdowns show small groups.</strong> Spend per model each week, spend per subagent over twelve weeks, the people count in retry-loop tooltips, sessions by editor and by effort level, prompts by source, API errors and spend by context size have no floor. If Sam is the only one using a model, that model's weekly spend is Sam's.</li>
+</ul>
+
+<h2 id="where">Where the data lives</h2>
+<p>Everything is in the data directory:</p>
+<pre><code>config.json      bind, port, server ID, admin token, ingest token
+salt             32 random bytes used to hash identities
+cardo-flash.db   the SQLite database
+...-wal/-shm     temporary SQLite files while the server runs
+export.db        a full copy made by Settings › Export, GitHub token included
+demo.db          counts from cardo-flash import, run by hand
+demo-NAME.db     invented demo data</code></pre>
+<p>Retention trims <code>cardo-flash.db</code> only. Move an export somewhere safe and delete it from the directory.</p>
+<p>The directory should be readable only by the account that runs the server. Back up the whole directory, not the database alone. The salt is part of the identity system.</p>
+
+<h2 id="outbound">What leaves the server</h2>
+<p>If you configure neither GitHub nor OpenRouter, the program contacts no outside host. If you turn on GitHub, it sends your token and the repository names you listed to <code>api.github.com</code> and reads those repositories. If you turn on OpenRouter prices, it makes one request to the public OpenRouter model list, which carries nothing about the organization. Nothing the server collects is sent to either.</p>
+
+<h2 id="retention">How long it stays</h2>
+<p>Raw events expire after 90 days by default; a retention of 0 keeps them forever. Weekly rollups stay forever, among them each person's weekly totals, the artifacts they used and the repositories they worked in, and there is no command yet to erase one person. The page can still answer a question about an old week after the raw rows are gone. Missing data is shown as &quot;not observed&quot;, not as zero.</p>
+
+<h2 id="developer">If you are a developer</h2>
+<p>You can read this page before you enroll. If the deployment collects more than this page describes, do not enroll. Ask the owner for the server's <code>SPEC.md</code> and its settings. The contract is part of the product, not a separate marketing page.</p>
+      </div>
+      <nav class="pager" aria-label="Page navigation"><a class="prev" href="settings.html"><small>Previous</small><strong>Settings</strong></a><a class="next" href="operations.html"><small>Next</small><strong>Backups and upgrades</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page"><h2>On this page</h2><a href="#short">The short version</a><a href="#table">What is stored and what is not</a><a href="#floor">The floor</a><a href="#me">The private page</a><a href="#limits">Limits to know before you install</a><a href="#where">Where the data lives</a><a href="#outbound">What leaves the server</a><a href="#retention">How long it stays</a><a href="#developer">If you are a developer</a></aside>
+  </main>
+</div>
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="index.html">cardo-flash docs</a>
+    <span class="sep">·</span>
+    <a href="../../landing/index.html">Product page</a>
+    <span class="sep">·</span>
+    <a href="../../docs/ADMIN.md">Admin source</a>
+    <span class="sep">·</span>
+    <a href="../../docs/DEVELOPER.md">Developer source</a>
+    <span class="footer-note">Version 0.2.0 · self-hosted · no per-person ranking</span>
+  </div>
+</footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>

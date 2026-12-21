@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Abstract private core with concentric luminous arcs">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset=".6" stop-color="#0a1830"/>
+      <stop offset="1" stop-color="#0c2435"/>
+    </linearGradient>
+    <radialGradient id="core">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset=".35" stop-color="#dbeafe"/>
+      <stop offset=".72" stop-color="#60a5fa" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#2563eb" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arcA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#60a5fa" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="arcB" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#2dd4bf" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#2563eb" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <ellipse cx="820" cy="475" rx="520" ry="420" fill="url(#halo)" filter="url(#soft)"/>
+  <g fill="none" stroke="url(#arcA)">
+    <circle cx="820" cy="475" r="360" stroke-width="1.4" opacity=".55"/>
+    <circle cx="820" cy="475" r="318" stroke-width=".8" opacity=".35"/>
+    <circle cx="820" cy="475" r="265" stroke-width="1.1" opacity=".42" stroke-dasharray="2 12"/>
+  </g>
+  <g fill="none" stroke="url(#arcB)" transform="rotate(-18 820 475)">
+    <circle cx="820" cy="475" r="410" stroke-width=".9" opacity=".28" stroke-dasharray="90 250"/>
+    <circle cx="820" cy="475" r="230" stroke-width="1.2" opacity=".35" stroke-dasharray="4 14"/>
+  </g>
+  <circle cx="820" cy="475" r="66" fill="url(#core)" filter="url(#soft)"/>
+  <circle cx="820" cy="475" r="28" fill="#f8fafc" opacity=".96"/>
+  <circle cx="820" cy="475" r="44" fill="none" stroke="#eff6ff" stroke-width=".8" opacity=".55"/>
+  <g fill="#fbbf24">
+    <circle cx="1170" cy="250" r="2.2" opacity=".8"/>
+    <circle cx="470" cy="600" r="1.8" opacity=".7"/>
+    <circle cx="1060" cy="700" r="1.6" opacity=".55"/>
+  </g>
+  <g fill="#60a5fa" opacity=".65">
+    <circle cx="530" cy="215" r="1.5"/>
+    <circle cx="1220" cy="610" r="1.8"/>
+    <circle cx="680" cy="810" r="1.2"/>
+  </g>
+</svg>

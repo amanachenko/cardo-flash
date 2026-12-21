@@ -1,0 +1,29 @@
+{{define "content"}}
+    <section id="view-artifacts" class="view">
+      <div class="view-head">
+        <div><h1>Artifacts</h1><p class="sub">Every skill, command, plugin, subagent, MCP server and instructions file people used. Open one for who uses it and whether it helped.</p></div>
+        <span class="tag"><span id="artWeek">{{.VM.WeekLabel}}</span></span>
+      </div>
+      {{template "arttabs" "list"}}
+      <div class="toolbar">
+        <form class="search-form" method="get" action="/artifacts">
+          {{if .VM.Filter}}<input type="hidden" name="filter" value="{{.VM.Filter}}">{{end}}
+          <input class="search" id="artSearch" name="q" value="{{.VM.Search}}" placeholder="Filter by name or kind…" aria-label="Filter artifacts">
+        </form>
+        {{range .VM.Filters}}<button class="chip" data-nav="{{.Href}}" aria-pressed="{{if .Active}}true{{else}}false{{end}}">{{.Label}}</button>{{end}}
+      </div>
+      {{if not .VM.Chart}}<div class="empty">{{.VM.ChartEmpty}}</div>{{end}}
+      <div class="table-scroll"><table class="table" id="artTable"><thead><tr>
+        {{range .VM.Heads}}<th {{if .Key}}data-sort="{{.Key}}"{{end}}{{if .Right}} class="r"{{end}}>{{if .Href}}<button class="link" data-nav="{{.Href}}">{{.Label}}<span class="dir">{{.Dir}}</span></button>{{else}}{{.Label}}{{end}}</th>{{end}}
+      </tr></thead><tbody>
+        {{range .Rows}}<tr data-artifact="{{.Name}}">
+          <td class="name" title="{{if .IsOther}}other{{else}}{{.Name}}{{end}}"><a class="rowlink" href="{{.Href}}"><b>{{if .IsOther}}other{{else}}{{.Name}}{{end}}</b></a></td>
+          <td class="kind"><svg class="ico ico-sm" aria-hidden="true"><use href="#{{.KindIcon}}"/></svg>{{.Kind}}</td>
+          <td>{{if .IsOther}}<span class="pill">folded</span>{{else}}<span class="pill {{.Scope}}">{{.ScopeText}}</span>{{end}}</td>
+          <td class="r"><b>{{.People}}</b></td><td class="r">{{.Share}}</td>
+          <td class="r">{{.SparkSVG}}</td>
+        </tr>{{end}}
+      </tbody></table></div>
+      <p class="page-foot">{{safe .VM.Note}}</p>
+    </section>
+{{end}}

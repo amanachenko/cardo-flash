@@ -1,0 +1,52 @@
+{{define "content"}}
+    <section id="view-artifact" class="view">
+      <div class="view-head">
+        <div><h1 id="adName">{{.VM.Name}}</h1><p class="sub" id="adSub">{{if or .VM.Aggregate .VM.NotFound}}{{safe .VM.Sub}}{{else}}{{.VM.Kind}} · {{.VM.ScopeText}}{{end}}</p></div>
+        <div class="deltas"><span class="tag" id="adWeek">{{.VM.WeekLabel}}</span>{{if not (or .VM.Aggregate .VM.NotFound)}}<a class="btn ghost" id="adRecordChange" href="{{.VM.ChangeHref}}">Record a change</a><a class="btn ghost" id="adRollout" href="{{.VM.RolloutHref}}">{{if .VM.Registered}}Edit the rollout{{else}}Register as a rollout{{end}}</a>{{end}}</div>
+      </div>
+      {{if .VM.NotFound}}
+      <div class="empty" id="adReachEmpty">{{.VM.ReachEmpty}} <button class="link" data-nav="/artifacts">Back to artifacts</button></div>
+      {{else if .VM.Aggregate}}
+      <div class="empty" id="adAggregate">{{safe .VM.ReachEmpty}}</div>
+      {{if .VM.BA.Empty}}<p class="bt-empty" id="adBaEmpty">{{.VM.BA.Empty}}</p>{{end}}
+      {{else}}
+      <div id="adStats">{{template "stats" .VM.Stats}}</div>
+
+      <div class="panel chart-panel" id="adReach">
+        {{template "panelhead" (head "i-activity" "Who uses it, by week" .VM.ReachHint)}}
+        {{if .VM.ReachEmpty}}<div class="empty" id="adReachEmpty">{{safe .VM.ReachEmpty}}</div>{{else}}
+        <div id="adReachChart">{{.ReachSVG}}</div>
+        <details class="more"><summary>Week by week</summary>
+        <table class="bt" id="adReachTable"><thead><tr><th>Week</th><th>Dates</th><th class="r">People</th><th class="r">Share of active</th><th class="r">Active</th></tr></thead><tbody>
+          {{range .VM.ReachRows}}<tr><td><b>{{.Week}}</b>{{if .First}} <span class="pill org">first</span>{{end}}</td><td>{{.Dates}}</td><td class="r">{{if .Below}}{{.Below}}{{else}}{{.People}}{{end}}</td><td class="r">{{.Share}}</td><td class="r vol">{{.Volume}}</td></tr>{{end}}
+        </tbody></table></details>{{end}}
+      </div>
+
+      {{if or .VM.AreaTable.Rows .VM.AreaNote}}<div class="pair">
+      <div class="panel" id="adAreas">
+        {{template "panelhead" (head "i-users" "By area" "People in the area who used it this week, of the area's active people. Never by person.")}}
+        {{template "breakdown" .VM.AreaTable}}
+      </div>
+      {{if .VM.VersionTable.Rows}}<div class="panel" id="adVersions">
+        {{template "panelhead" (head "i-file" "Which version each area loads" "People in the area who loaded each version of the file this week. None: active people who loaded no version.")}}
+        {{template "grid" .VM.VersionTable}}
+      </div>{{end}}
+      </div>{{end}}
+
+      <div class="panel" id="adHelp">
+        {{template "panelhead" (head "i-repeat" "Did it help?" .VM.Help.Method)}}
+        {{if .VM.Help.Warning}}<div class="insight warn" id="adBaWarning"><span class="i-ico"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></span><span class="i-copy"><b>Two changes in one week</b><p>{{.VM.Help.Warning}}</p></span></div>{{end}}
+        {{if .VM.Help.Empty}}<p class="bt-empty" id="adHelpEmpty">{{.VM.Help.Empty}}</p>{{else}}
+        {{if .VM.Help.Unseen}}<p class="help-unseen">Cardo Flash does not see what {{.VM.Name}} is for, so these are side effects. Merges and reverts are on <a href="/delivery">Delivery</a>.<span class="info" tabindex="0" role="note" aria-label="{{.InfoUnseen}}" data-info="{{.InfoUnseen}}">ⓘ</span></p>{{end}}
+        {{template "helpswitch" (dict "Help" .VM.Help "SVGs" .HelpSVGs)}}{{end}}
+      </div>
+
+      <div class="chips">
+        {{range .VM.ChangeLinks}}<button data-nav="{{.Href}}">{{.Text}} →</button>{{end}}
+        <button data-nav="{{.VM.SessionsHref}}">Sessions by artifact →</button>
+        <button data-nav="/delivery">Delivery →</button>
+      </div>
+      {{end}}
+      <p class="page-foot">{{safe .VM.Note}}{{if .VM.AreaNote}} {{.VM.AreaNote}}{{end}}{{if .VM.VersionsNote}} {{.VM.VersionsNote}}{{end}}</p>
+    </section>
+{{end}}

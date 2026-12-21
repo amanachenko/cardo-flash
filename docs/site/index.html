@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardo Flash documentation</title>
+<meta name="description" content="Plain-language documentation for Cardo Flash: install the server, connect a developer, read the dashboard and keep it running.">
+<meta property="og:title" content="Cardo Flash documentation">
+<meta property="og:description" content="Plain-language documentation for Cardo Flash: install the server, connect a developer, read the dashboard and keep it running.">
+<meta property="og:image" content="assets/logo.svg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Cardo Flash documentation home">
+      <img src="assets/mark.svg" alt="">
+      <span>cardo</span><b>flash</b>
+      <span class="docs-tag">Docs</span>
+    </a>
+    <nav class="top-nav" aria-label="Top">
+      <a href="../../landing/index.html">Product</a>
+      <a href="../../README.md">README</a>
+      <a href="index.html" aria-current="page">Documentation</a>
+    </nav>
+    <button class="menu" id="menu" type="button" aria-label="Open page menu" aria-expanded="false" aria-controls="sidebar"><span></span></button>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation"><button class="sidebar-close" id="side-close" type="button" aria-label="Close menu">×</button><div class="side-search"><label for="filter">Filter pages</label><input id="filter" type="search" placeholder="Type a topic" autocomplete="off"></div><div class="side-group" data-group="Start here"><h2>Start here</h2><a href="index.html" aria-current="page">Documentation home</a><a href="what-is.html">What Cardo Flash is</a><a href="glossary.html">Glossary</a></div><div class="side-group" data-group="Set up"><h2>Set up</h2><a href="admin-install.html">Install the server</a><a href="connect-developer.html">Connect a developer</a></div><div class="side-group" data-group="Use it"><h2>Use it</h2><a href="dashboard.html">Read the dashboard</a><a href="settings.html">Settings</a><a href="privacy.html">What is stored</a></div><div class="side-group" data-group="Keep it running"><h2>Keep it running</h2><a href="operations.html">Backups and upgrades</a><a href="troubleshooting.html">Fix a problem</a></div><div class="side-group" data-group="Reference"><h2>Reference</h2><a href="reference.html">Technical reference</a></div><div class="side-empty" id="side-empty">No page matches that word.</div><div class="side-foot">cardo-flash 0.2.0<br>self-hosted documentation</div></aside>
+  <main class="doc-main" id="content">
+    <article class="doc">
+      <div class="crumb"><a href="index.html">Docs</a> <span aria-hidden="true">/</span> Start here</div>
+      <div class="kicker">Start here</div>
+      <h1>Cardo Flash documentation</h1>
+      <p class="lede">This site explains Cardo Flash in plain language. It starts with what the tool is for, then walks through the first install, the first week, and the jobs you will repeat.</p>
+      <div class="doc-body">
+        <p>Cardo Flash is a small, self-hosted tool for one engineering team. It shows which Claude Code skills and MCP servers people actually use, what the work costs, and whether the work changed after an artifact arrived.</p>
+<p>You do not need to know Go, SQL, or how Claude Code works inside to use this site. You need to be able to paste one command into a terminal when you install the server or join it. Every other page explains the words and the steps as they come up.</p>
+
+<div class="path-list">
+  <a href="admin-install.html"><strong>I run the server</strong><span>Install the program, open the admin page, and invite the first developer.</span><span class="arrow" aria-hidden="true">→</span></a>
+  <a href="connect-developer.html"><strong>I am joining a team</strong><span>Run one command, confirm that tracking works, and learn how to leave.</span><span class="arrow" aria-hidden="true">→</span></a>
+  <a href="dashboard.html"><strong>I need to read the numbers</strong><span>Understand the eight measures, the artifact table, and whether a rollout helped.</span><span class="arrow" aria-hidden="true">→</span></a>
+</div>
+
+<figure class="screenshot">
+  <img src="assets/screens/overview.png" alt="The Cardo Flash overview on the Acme demo: this week's stories, rollout progress and the cache hit rate.">
+  <figcaption><span>The overview on the Acme demo, a made-up organization.</span><span>Invented data</span></figcaption>
+</figure>
+
+<h2 id="one-minute">The product in one minute</h2>
+<p>Cardo Flash runs on a computer you control. Claude Code on each developer's machine sends small counts to that server. The server keeps the counts in one database file and shows them on a web page.</p>
+<ol>
+  <li>You run one program, as a <code>systemd</code> service or in Docker. There is no Node and no separate database server.</li>
+  <li>You send each developer a link. They paste one command into their terminal.</li>
+  <li>After a normal Claude Code session, the page shows sessions, spend, commits, failed calls and artifact use for the week.</li>
+</ol>
+<p>The point is not to watch people. The point is to answer a smaller question: did the skill or MCP server we gave the team reach anyone, and did the team's work change after it arrived?</p>
+
+<h2 id="first-week">What the first week looks like</h2>
+<p>On day one you install the server and connect one developer. On day two, open the overview and check that a session arrived. Give the team a few days of normal work before you read the artifact table. One session proves the pipe works. It does not tell you whether an artifact helps.</p>
+<p>At the end of the week, open <strong>Artifacts</strong>. Pick one skill or MCP server. If at least five people used it, the artifact detail page compares the same people's sessions with it against their other sessions in the same weeks (for an instructions file, which loads in every session, their four weeks before and after first loading it). Treat that as a direction to investigate, not a verdict.</p>
+
+<div class="callout plain">
+  <span class="label">The short version</span>
+  <p>One binary. One database file. One page. No prompts, code, file paths or per-person ranking. The admin screens never name a person. The only person-level page is private and belongs to the person holding the link.</p>
+</div>
+
+<h2 id="where-to-go">Where to go next</h2>
+<p>If you are installing the server, start with <a href="admin-install.html">Install the server</a>. If someone sent you an enroll link, read <a href="connect-developer.html">Connect a developer</a>. If the server is already running and you want to understand a number, go to <a href="dashboard.html">Read the dashboard</a>.</p>
+<p>For the words used across the product, open the <a href="glossary.html">glossary</a>. For file names, commands and benchmark results, open the <a href="reference.html">technical reference</a>.</p>
+
+<h2 id="source-docs">Source documents</h2>
+<p>This site is the reading path. The repository still keeps the detailed source documents. The <a href="../../README.md">README</a>, <a href="../../docs/ADMIN.md">admin guide</a> and <a href="../../docs/DEVELOPER.md">developer guide</a> are the short references. The <a href="../../SPEC.md">spec</a>, <a href="../../ARCH.md">architecture</a>, <a href="../../ENTITIES.md">data model</a>, <a href="../../UI.md">screens and API</a> and <a href="../../BENCH.md">benchmark</a> are for people who maintain the code.</p>
+      </div>
+      <nav class="pager" aria-label="Page navigation"><span></span><a class="next" href="what-is.html"><small>Next</small><strong>What Cardo Flash is</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page"><h2>On this page</h2><a href="#one-minute">The product in one minute</a><a href="#first-week">What the first week looks like</a><a href="#where-to-go">Where to go next</a><a href="#source-docs">Source documents</a></aside>
+  </main>
+</div>
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="index.html">cardo-flash docs</a>
+    <span class="sep">·</span>
+    <a href="../../landing/index.html">Product page</a>
+    <span class="sep">·</span>
+    <a href="../../docs/ADMIN.md">Admin source</a>
+    <span class="sep">·</span>
+    <a href="../../docs/DEVELOPER.md">Developer source</a>
+    <span class="footer-note">Version 0.2.0 · self-hosted · no per-person ranking</span>
+  </div>
+</footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>

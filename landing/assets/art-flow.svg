@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Abstract cobalt ribbon with measurement ticks">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06101d"/>
+      <stop offset=".55" stop-color="#0a1a30"/>
+      <stop offset="1" stop-color="#0c2338"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2563eb" stop-opacity="0"/>
+      <stop offset=".18" stop-color="#2563eb" stop-opacity=".9"/>
+      <stop offset=".62" stop-color="#2dd4bf" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ribbon2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0"/>
+      <stop offset=".4" stop-color="#60a5fa" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="lineGlow"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <ellipse cx="1050" cy="690" rx="620" ry="230" fill="url(#glow)" filter="url(#soft)"/>
+  <path d="M-120 690 C220 430 470 800 760 610 C980 470 1170 300 1710 420" fill="none" stroke="url(#ribbon)" stroke-width="92" opacity=".52" filter="url(#soft)"/>
+  <path d="M-120 690 C220 430 470 800 760 610 C980 470 1170 300 1710 420" fill="none" stroke="url(#ribbon)" stroke-width="30" opacity=".9"/>
+  <path d="M-90 745 C260 510 500 820 780 660 C1030 520 1210 360 1680 470" fill="none" stroke="url(#ribbon2)" stroke-width="2.5" opacity=".75"/>
+  <path d="M-90 742 C260 507 500 817 780 657 C1030 517 1210 357 1680 467" fill="none" stroke="#dff7ff" stroke-width=".8" opacity=".5"/>
+  <g opacity=".8" stroke="#fbbf24" stroke-width="1.2">
+    <path d="M1180 110v40M1240 110v40M1300 110v40M1360 110v40M1420 110v40M1480 110v40"/>
+    <path d="M1180 170v18M1240 170v18M1300 170v18M1360 170v18M1420 170v18M1480 170v18" opacity=".55"/>
+  </g>
+  <g fill="#fbbf24">
+    <circle cx="760" cy="610" r="3.5"/>
+    <circle cx="980" cy="485" r="2.6" opacity=".8"/>
+    <circle cx="1238" cy="352" r="2.2" opacity=".65"/>
+  </g>
+  <g fill="#dff7ff">
+    <circle cx="340" cy="580" r="2.4" opacity=".8"/>
+    <circle cx="540" cy="704" r="1.8" opacity=".65"/>
+    <circle cx="890" cy="563" r="2" opacity=".7"/>
+  </g>
+  <path d="M0 824h1600" stroke="#60a5fa" stroke-width=".6" opacity=".14"/>
+</svg>

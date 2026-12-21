@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect a developer · Cardo Flash docs</title>
+<meta name="description" content="What the Cardo Flash enroll command changes on a developer machine, how to verify tracking, and how to remove it.">
+<meta property="og:title" content="Connect a developer">
+<meta property="og:description" content="What the Cardo Flash enroll command changes on a developer machine, how to verify tracking, and how to remove it.">
+<meta property="og:image" content="assets/logo.svg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Cardo Flash documentation home">
+      <img src="assets/mark.svg" alt="">
+      <span>cardo</span><b>flash</b>
+      <span class="docs-tag">Docs</span>
+    </a>
+    <nav class="top-nav" aria-label="Top">
+      <a href="../../landing/index.html">Product</a>
+      <a href="../../README.md">README</a>
+      <a href="index.html">Documentation</a>
+    </nav>
+    <button class="menu" id="menu" type="button" aria-label="Open page menu" aria-expanded="false" aria-controls="sidebar"><span></span></button>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation"><button class="sidebar-close" id="side-close" type="button" aria-label="Close menu">×</button><div class="side-search"><label for="filter">Filter pages</label><input id="filter" type="search" placeholder="Type a topic" autocomplete="off"></div><div class="side-group" data-group="Start here"><h2>Start here</h2><a href="index.html">Documentation home</a><a href="what-is.html">What Cardo Flash is</a><a href="glossary.html">Glossary</a></div><div class="side-group" data-group="Set up"><h2>Set up</h2><a href="admin-install.html">Install the server</a><a href="connect-developer.html" aria-current="page">Connect a developer</a></div><div class="side-group" data-group="Use it"><h2>Use it</h2><a href="dashboard.html">Read the dashboard</a><a href="settings.html">Settings</a><a href="privacy.html">What is stored</a></div><div class="side-group" data-group="Keep it running"><h2>Keep it running</h2><a href="operations.html">Backups and upgrades</a><a href="troubleshooting.html">Fix a problem</a></div><div class="side-group" data-group="Reference"><h2>Reference</h2><a href="reference.html">Technical reference</a></div><div class="side-empty" id="side-empty">No page matches that word.</div><div class="side-foot">cardo-flash 0.2.0<br>self-hosted documentation</div></aside>
+  <main class="doc-main" id="content">
+    <article class="doc">
+      <div class="crumb"><a href="index.html">Docs</a> <span aria-hidden="true">/</span> Set up</div>
+      <div class="kicker">Set up · developer</div>
+      <h1>Connect a developer</h1>
+      <p class="lede">This page is for a developer joining a Cardo Flash server. The setup is one command. You do not install a package manager, a database, or a background program.</p>
+      <div class="doc-body">
+        <p>The server is a Linux machine. Your development machine can be macOS or Linux. The enroll command talks to the server; it does not install a server on your laptop.</p>
+  <div class="callout warn">
+    <span class="label">Your invite is one-time</span>
+    <p>The owner creates a separate invite for you in Settings. It expires after seven days, can be revoked, and is shown only once. It cannot open the admin page, and it can enroll one machine. Use only the link the owner sent you.</p>
+  </div>
+<h2 id="need">What you need</h2>
+<ul>
+  <li>A Linux or macOS developer machine with <code>sh</code>, <code>curl</code> and <code>tar</code> (<code>wget</code> can stand in for <code>curl</code> only when every download is plain <code>http://</code> from this same machine: the server's address and the release it serves).</li>
+  <li>Claude Code 2.1 or newer.</li>
+  <li>Your one-time invite from the person who runs the server. It looks like this:</li>
+</ul>
+<pre><code>https://cardo.example.com/enroll.sh?i=&lt;invite&gt;</code></pre>
+<p>The address starts with <code>https://</code>. The enrollment carries your email, and your settings will carry the server's ingest token, so the script refuses a plain <code>http://</code> address unless the server runs on your own machine.</p>
+<p>To read the script before it runs, download it, read it, then run it: <code>curl -fsSL "&lt;link&gt;" -o enroll.sh</code>, open <code>enroll.sh</code>, then <code>sh enroll.sh</code>.</p>
+<div class="callout">
+  <span class="label">The invite is for one server</span>
+  <p>The link is specific to the server that issued it. Do not reuse it with another host. A machine can be bound to one Cardo Flash server at a time. The script refuses a different server unless you explicitly ask to switch. A spent invite can still fetch the removal script, but it cannot enroll another machine.</p>
+</div>
+
+<h2 id="run">Run the command</h2>
+<p>Paste this into your terminal, with the link from the owner:</p>
+<pre><code>curl -fsSL "https://cardo.example.com/enroll.sh?i=&lt;invite&gt;" | sh</code></pre>
+<p>The script asks for your email. If you prefer one line, pass it yourself:</p>
+<pre><code>curl -fsSL "https://cardo.example.com/enroll.sh?i=&lt;invite&gt;" \
+  | sh -s -- --email you@example.com</code></pre>
+<p>Use the email you sign in to Claude Code with. Claude Code puts that address on its telemetry, and the server finds your sessions by it. The script suggests your git email; if Claude Code knows you by another address, type that one. Otherwise your sessions still count in the organization's totals, but your own page and your team's row stay empty.</p>
+<p>The email goes to the server once. The server hashes it with its local salt and does not store the address. The hash is how your sessions join the team's totals and how the private personal page finds your rows.</p>
+
+<h2 id="changes">What the command changes</h2>
+<p>The script checks the server's health and your settings file before it sends or writes anything. On success it:</p>
+<ol>
+  <li>Backs up <code>~/.claude/settings.json</code> as <code>settings.json.cardo-flash.bak</code>, the first time only.</li>
+  <li>Adds the telemetry keys to the <code>env</code> block and 8 HTTP hooks to that settings file, none of them the PermissionRequest hook, whose answer Claude Code would let approve or deny a permission prompt for you. Each hook has a one second timeout and carries the server's id. Nothing else in the file changes: every other key keeps its place and its exact text.</li>
+  <li>Writes <code>~/.cardo-flash/client.json</code>, readable only by you, with the server URL, the server ID, the enrollment time, a key that can only ask for a new link to your own page, and a note of each <code>env</code> key it changed with the value it had before. It does not keep the invite or the email.</li>
+  <li>Prints <code>your_page:</code>, the link to your own page. Only you get it.</li>
+  <li>Deletes the temporary binary. You do not get a <code>cardo-flash</code> command on your PATH and nothing keeps running in the background.</li>
+</ol>
+<p>The script prints a diff. A healthy diff shows changes only inside <code>env</code> and <code>hooks</code>. If it shows anything else, stop and ask the owner before you continue.</p>
+<div class="callout warn">
+  <span class="label">If Claude Code already sends telemetry somewhere</span>
+  <p>Claude Code sends its telemetry to one place. If your settings already point it at another collector, the script stops, changes nothing and does not spend your invite. To send it to this server instead, run the same command with <code>| sh -s -- --replace-otel</code>. Removing Cardo Flash later puts the other collector's values back.</p>
+</div>
+
+<h2 id="verify">Check that it works</h2>
+<p>Start Claude Code as usual and do a small session. The session should appear on the server's Overview within a minute. The health endpoint is a useful first check:</p>
+<pre><code>curl -fsS https://cardo.example.com/healthz</code></pre>
+<p>You want <code>"ok":true</code> and <code>"db":"rw"</code>. A timeout is a network or server problem, not a Claude Code settings problem. If the health check works but no session appears, restart Claude Code and check that the settings file is the one Claude Code reads.</p>
+
+<h2 id="private">Your own page</h2>
+<p>The enroll command printed the link to your own page. It looks like this:</p>
+<pre><code>your_page: https://cardo.example.com/me#t=&lt;personal-token&gt;</code></pre>
+<p>The page shows your sessions, spend, commits, failed calls, loops, compactions and the context at the start of a session. Each number sits beside your own eight-week median. Only you get the link: the admin cannot make, list or open one. Other developers cannot open it either.</p>
+<p>The link is a password. Keep it private. If you lose it or it leaks, get a new one from the machine you enrolled; the old one stops opening:</p>
+<pre><code>curl -fsSL "https://cardo.example.com/enroll.sh" | sh -s -- --me</code></pre>
+
+<h2 id="remove">Remove Cardo Flash</h2>
+<p>Run the server's enroll link, with no invite, and <code>--remove</code>. It works after your invite was used, expired or revoked:</p>
+<pre><code>curl -fsSL "https://cardo.example.com/enroll.sh" | sh -s -- --remove</code></pre>
+<p>It takes out what enrollment put in and nothing else: the server's hooks, found by the id they carry, and each <code>env</code> key it wrote, put back to the value it had before or taken out if it was not there. Then it deletes <code>~/.cardo-flash/client.json</code>. Anything you changed after enrolling stays. If nothing changed, the file comes back byte for byte and the backup is deleted; otherwise the backup stays for you to compare, and the command says where.</p>
+
+<h2 id="switch">Switch to another server</h2>
+<p>If you change teams, run the new server's invite link with <code>--switch</code>:</p>
+<pre><code>curl -fsSL "https://new-server.example.com/enroll.sh?i=&lt;new-invite&gt;" \
+  | sh -s -- --switch</code></pre>
+<p>The script backs up the old binding, replaces the old server's telemetry values and hooks with the new server's, and keeps the record of what your settings held before the first enrollment. You should end with one server's hooks, not two.</p>
+
+<h2 id="privacy">What Cardo Flash collects from your sessions</h2>
+<p>Counts and names, not content. The server keeps session events, tool call counts, failed call counts, model identifiers, token and cost numbers, artifact names, commit and pull request counters, and timestamps.</p>
+<p>Some of what arrives is more than that. Claude Code sends each hook's whole payload, so every event carries your working directory, the permission events carry the tool's input, and a prompt that starts with a slash command arrives whole with the command event. These travel over <code>https</code> and are dropped on arrival, before anything is written. A prompt without a slash command is not sent: enrollment does not register the hook that would carry it. Your email is sent once, when you enroll, and hashed on arrival.</p>
+<p>If you think a deployment is collecting more than that, do not enroll. Ask the owner for the server's <code>SPEC.md</code> and its settings. The privacy contract is part of the product, not a separate policy page.</p>
+      </div>
+      <nav class="pager" aria-label="Page navigation"><a class="prev" href="admin-install.html"><small>Previous</small><strong>Install the server</strong></a><a class="next" href="dashboard.html"><small>Next</small><strong>Read the dashboard</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page"><h2>On this page</h2><a href="#need">What you need</a><a href="#run">Run the command</a><a href="#changes">What the command changes</a><a href="#verify">Check that it works</a><a href="#private">Your own page</a><a href="#remove">Remove Cardo Flash</a><a href="#switch">Switch to another server</a><a href="#privacy">What Cardo Flash collects from your sessions</a></aside>
+  </main>
+</div>
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="index.html">cardo-flash docs</a>
+    <span class="sep">·</span>
+    <a href="../../landing/index.html">Product page</a>
+    <span class="sep">·</span>
+    <a href="../../docs/ADMIN.md">Admin source</a>
+    <span class="sep">·</span>
+    <a href="../../docs/DEVELOPER.md">Developer source</a>
+    <span class="footer-note">Version 0.2.0 · self-hosted · no per-person ranking</span>
+  </div>
+</footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>

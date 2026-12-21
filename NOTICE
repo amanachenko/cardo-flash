@@ -1,0 +1,11 @@
+cardo-flash
+Copyright 2026 The Cardo Authors
+
+The Cardo Authors are the people who have contributed to this repository or to Cardo
+(https://github.com/amanachenko/cardo). Cardo's git history records its contributors; this
+repository's history records each commit's authors and co-authors.
+
+Parts of cardo-flash are adapted from Cardo, which is also licensed under the Apache License,
+Version 2.0. ARCH.md lists those parts.
+
+Licensed under the Apache License, Version 2.0. See LICENSE.

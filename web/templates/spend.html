@@ -1,0 +1,40 @@
+{{define "content"}}
+    <section id="view-spend" class="view">
+      <div class="view-head">
+        <div><h1>Spend</h1><p class="sub">{{safe .VM.Sub}}</p></div>
+      </div>
+      {{if .VM.Empty}}
+      <div class="empty">No model calls in {{.VM.WeekLabel}}. Step back with ‹ to an earlier week.</div>
+      {{else}}
+      {{if .TrendSVG}}<div class="panel" id="spendTrend">
+        {{template "panelhead" (head "i-dollar" "Spend by week" "Model spend per week, from the first week with any. The dashed line is the median. A thin line marks a week with a change: hover it for what changed.")}}
+        <div class="chart-panel">{{.TrendSVG}}</div>
+      </div>{{end}}
+      <div class="panel" id="spendTeams">
+        {{template "panelhead" (head "i-users" "Where it goes, by area" "Spend this week by area, each area's teams under it. Cache read is the share of input read from the prompt cache instead of sent again: when it falls, the same work costs more. Hover a row for the model behind it.")}}
+        {{template "breakdown" .VM.TeamTable}}
+      </div>
+      {{if .VM.VersionTable.Rows}}<div class="panel" id="spendVersions">
+        {{template "panelhead" (head "i-database" "Share of input read from cache, by Claude Code version" "One line per version, by week. A version that reads clearly less from cache than the others makes the same work cost more.")}}
+        {{if .VM.VersionsLine}}<p class="panel-line" id="spendVersionsLine">{{safe .VM.VersionsLine}}</p>{{end}}
+        {{if .VersionSVG}}<div class="chart-panel">{{.VersionSVG}}</div>
+        <div class="w-legend lines">{{range .VM.Versions.Legend}}<span style="--s:{{cssvar .Color}}"><i></i>{{.Name}}</span>{{end}}</div>{{end}}
+        <details class="more"><summary>This week by version</summary>{{template "breakdown" .VM.VersionTable}}</details>
+      </div>{{end}}
+      {{if .VM.StartTable.Rows}}<div class="panel" id="spendStart">
+        {{template "panelhead" (head "i-database" "Tokens every session starts with" "The median tokens in a session's first request, one line per set of MCP servers the sessions called. Every request after it carries those tokens again.")}}
+        {{if .VM.StartLine}}<p class="panel-line" id="spendStartLine">{{safe .VM.StartLine}}</p>{{end}}
+        {{if .StartSVG}}<div class="chart-panel">{{.StartSVG}}</div>
+        <div class="w-legend lines">{{range .VM.Start.Series}}<span style="--s:{{cssvar .Color}}"><i></i>{{.Name}}</span>{{end}}</div>{{end}}
+        <details class="more"><summary>This week by set of servers</summary>{{template "breakdown" .VM.StartTable}}</details>
+      </div>{{end}}
+      {{if .VM.ModelTable.Rows}}<div class="pair">
+        <div class="panel" id="spendModels">
+          {{template "panelhead" (head "i-dollar" "By model" "Each model's share of this week's spend, with the model calls behind it. Hover a row for the amount.")}}
+          {{template "breakdown" .VM.ModelTable}}
+        </div>
+      </div>{{end}}
+      <p class="page-foot">{{if .VM.TeamsNote}}{{.VM.TeamsNote}} {{end}}{{if .VM.VersionsNote}}{{.VM.VersionsNote}} {{end}}{{if .VM.StartNote}}{{.VM.StartNote}} {{end}}Per commit, by repository, is on <a href="/delivery?week={{.VM.Week}}">Delivery</a>.</p>
+      {{end}}
+    </section>
+{{end}}

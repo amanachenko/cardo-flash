@@ -1,0 +1,38 @@
+{{define "content"}}
+    <section id="view-detail" class="view">
+      <div class="detail-bar">
+        <button class="btn ghost" data-nav="/" data-drawer-hide><svg class="ico ico-sm" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</button>
+        <span class="crumb">{{.VM.Key}} · detail</span>
+        <span class="spacer"></span>
+        <span class="tag">{{.VM.WeekLabel}}</span>
+      </div>
+      <div id="detailBody" class="detail-body">
+        <h2>{{.VM.Title}}</h2>
+        <p class="meta">{{safe .VM.Meta}}</p>
+        <div class="panel chart-panel" style="--series:{{cssvar .VM.Color}};--metric:{{cssvar .VM.Color}}">
+          <div class="panel-head"><h2><svg class="ico" aria-hidden="true"><use href="#{{.VM.Icon}}"/></svg>{{.VM.Title}}<span class="info" tabindex="0" role="note" aria-label="{{.VM.ChartHint}}" data-info="{{.VM.ChartHint}}">ⓘ</span></h2></div>
+          {{.ChartSVG}}
+          <p class="reading"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span>{{.VM.Reading}}</span></p>
+          <div class="chart-legend"><span class="latest"><i></i>latest</span><span class="median"><i></i>median</span></div>
+        </div>
+        {{if .VM.Breakdown}}
+        <div class="panel chart-panel" style="--metric:{{cssvar .VM.Color}}">
+          <div class="panel-head"><h2><svg class="ico" aria-hidden="true"><use href="#{{.VM.Breakdown.Icon}}"/></svg>{{.VM.Breakdown.Title}}<span class="info" tabindex="0" role="note" aria-label="{{.VM.Breakdown.Hint}}" data-info="{{.VM.Breakdown.Hint}}">ⓘ</span></h2></div>
+          {{.BreakdownSVG}}
+          <p class="note">{{.VM.Breakdown.Note}}</p>
+        </div>
+        {{end}}
+        {{range .VM.Tables}}
+        <h3>{{.Title}}</h3>
+        <table class="table"><thead><tr>{{range .Cols}}<th>{{.}}</th>{{end}}</tr></thead><tbody>
+          {{range .Rows}}<tr>{{range .}}<td>{{safe .}}</td>{{end}}</tr>{{end}}
+        </tbody></table>
+        {{end}}
+        {{range .VM.Notes}}<p class="note">{{safe .}}</p>{{end}}
+        <div class="chips">
+          <button data-nav="/artifacts">Artifacts →</button>
+          <button data-nav="/delivery">Delivery →</button>
+        </div>
+      </div>
+    </section>
+{{end}}

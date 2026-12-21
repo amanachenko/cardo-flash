@@ -1,0 +1,15 @@
+{
+  "session_id": "SESSION",
+  "prompt_id": "5f0c1a3e-0000-4000-8000-000000000001",
+  "transcript_path": "/home/marker-user/.claude/projects/-home-marker-user-src-payments-service/SESSION.jsonl",
+  "cwd": "/home/marker-user/src/payments-service",
+  "scratchpad_dir": "/tmp/claude-1000/-home-marker-user-src-payments-service/SESSION/scratchpad",
+  "permission_mode": "default",
+  "effort": {
+    "level": "high"
+  },
+  "hook_event_name": "InstructionsLoaded",
+  "load_reason": "path_glob_match",
+  "file_path": "/home/marker-user/src/payments-service/.claude/rules/release-migration.md",
+  "content_hash": "sha256:0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9"
+}

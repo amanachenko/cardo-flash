@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Abstract field of measurement signals">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset=".65" stop-color="#0a1a30"/>
+      <stop offset="1" stop-color="#0a2230"/>
+    </linearGradient>
+    <linearGradient id="sig" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#60a5fa" stop-opacity=".7"/>
+      <stop offset=".8" stop-color="#2dd4bf" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sig2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbbf24" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#fbbf24" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#fbbf24" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="14"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <g stroke="#60a5fa" opacity=".1">
+    <path d="M0 150h1600M0 300h1600M0 450h1600M0 600h1600M0 750h1600"/>
+    <path d="M200 0v900M400 0v900M600 0v900M800 0v900M1000 0v900M1200 0v900M1400 0v900"/>
+  </g>
+  <g stroke="url(#sig)" stroke-width="2" opacity=".8">
+    <path d="M930 180v390M990 120v510M1050 260v300M1110 70v640M1170 210v350M1230 140v470M1290 300v210M1350 90v580M1410 240v330M1470 160v440"/>
+  </g>
+  <g stroke="url(#sig2)" stroke-width="1.2" opacity=".8">
+    <path d="M1110 70v640M1350 90v580"/>
+  </g>
+  <g fill="#60a5fa">
+    <circle cx="990" cy="160" r="4"/><circle cx="1110" cy="92" r="3"/><circle cx="1230" cy="190" r="3.5"/>
+    <circle cx="1350" cy="118" r="3"/><circle cx="1470" cy="195" r="2.5"/><circle cx="1410" cy="300" r="2.5"/>
+  </g>
+  <g fill="#2dd4bf">
+    <circle cx="930" cy="430" r="3"/><circle cx="1050" cy="350" r="2.5"/><circle cx="1170" cy="390" r="2.5"/>
+    <circle cx="1290" cy="430" r="2"/><circle cx="1350" cy="500" r="2.5"/>
+  </g>
+  <g fill="#fbbf24">
+    <circle cx="1110" cy="480" r="3.5"/><circle cx="1350" cy="390" r="2.5"/>
+  </g>
+  <ellipse cx="1110" cy="480" rx="140" ry="110" fill="#fbbf24" opacity=".08" filter="url(#blur)"/>
+  <path d="M0 820h1600" stroke="#2dd4bf" stroke-width=".7" opacity=".18"/>
+</svg>

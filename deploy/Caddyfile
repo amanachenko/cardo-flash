@@ -1,0 +1,33 @@
+# One site: the cardo-flash server, plus the release files developer machines download during
+# enrollment at /releases/. CARDO_FLASH_SITE is the address Caddy answers on (compose.yaml sets it
+# from .env). A host name gets a certificate from Let's Encrypt; see README.md for the other
+# choices.
+#
+# Caddy keeps no access log unless you add a `log` directive. If you add one, note that the hook
+# URL carries the ingest key and an enroll link carries an invite in the query string.
+{
+	servers {
+		# Empty unless your own proxy terminates TLS in front of Caddy (README.md, option 3).
+		trusted_proxies static {$CARDO_FLASH_TRUSTED_PROXIES}
+	}
+}
+
+{$CARDO_FLASH_SITE} {
+	{$CARDO_FLASH_TLS}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+	}
+
+	handle_path /releases/* {
+		root * /srv/releases
+		file_server
+	}
+
+	handle {
+		reverse_proxy cardo-flash:8080
+	}
+}

@@ -1,0 +1,47 @@
+{{define "content"}}
+    <section id="view-me" class="view">
+      <div class="me-head">
+        <div><h1>Your week</h1><p class="sub">{{if .Filled}}Private · one invented engineer<span class="info" tabindex="0" role="note" aria-label="{{.InfoDemo}}" data-info="{{.InfoDemo}}">ⓘ</span>{{else}}Private<span class="info" tabindex="0" role="note" aria-label="{{.InfoLink}}" data-info="{{.InfoLink}}">ⓘ</span>{{end}} · <b id="meCode">{{.VM.Code}}</b></p></div>
+        <div class="deltas"><span class="tag" id="meWeek">{{.VM.WeekLabel}}</span>{{if .Filled}}<button class="btn ghost" data-nav="/">Overview</button>{{end}}</div>
+      </div>
+      {{if .Filled}}<div class="me-grid" id="meGrid">
+        {{range .VM.Metrics}}<div data-me-key="{{.Key}}" style="--metric:{{cssvar .Color}};--metric-soft:{{cssvar .Soft}}"><span class="me-ico"><svg class="ico" aria-hidden="true"><use href="#{{.Icon}}"/></svg></span><b>{{.Value}}</b><span>{{.Label}}</span><em>{{.Note}}</em></div>{{end}}
+      </div>
+      {{else}}<p class="hint" id="meStatus" role="status" hidden></p>
+      <div class="me-grid" id="meGrid">
+        <div data-me-key="sessions" style="--metric:var(--series-2);--metric-soft:var(--series-2-soft)"><span class="me-ico"><svg class="ico" aria-hidden="true"><use href="#i-activity"/></svg></span><b>—</b><span>sessions</span><em></em></div>
+        <div data-me-key="spend" style="--metric:var(--series-3);--metric-soft:var(--series-3-soft)"><span class="me-ico"><svg class="ico" aria-hidden="true"><use href="#i-dollar"/></svg></span><b>—</b><span>spend</span><em></em></div>
+        <div data-me-key="commits" style="--metric:var(--series-4);--metric-soft:var(--series-4-soft)"><span class="me-ico"><svg class="ico" aria-hidden="true"><use href="#i-commit"/></svg></span><b>—</b><span>commits</span><em></em></div>
+        <div data-me-key="prs" style="--metric:var(--series-5);--metric-soft:var(--series-5-soft)"><span class="me-ico"><svg class="ico" aria-hidden="true"><use href="#i-pr"/></svg></span><b>—</b><span>PRs</span><em></em></div>
+        <div data-me-key="failed" style="--metric:var(--series-7);--metric-soft:var(--series-7-soft)"><span class="me-ico"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></span><b>—</b><span>failed calls / 100</span><em></em></div>
+        <div data-me-key="loops" style="--metric:var(--series-8);--metric-soft:var(--series-8-soft)"><span class="me-ico"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg></span><b>—</b><span>retry loops</span><em></em></div>
+        <div data-me-key="compactions" style="--metric:var(--series-8);--metric-soft:var(--series-8-soft)"><span class="me-ico"><svg class="ico" aria-hidden="true"><use href="#i-database"/></svg></span><b>—</b><span>compactions / session</span><em></em></div>
+        <div data-me-key="context_start" style="--metric:var(--series-6);--metric-soft:var(--series-6-soft)"><span class="me-ico"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span><b>—</b><span>tokens at session start</span><em></em></div>
+      </div>{{end}}
+      <div class="panel" id="meChart">
+        {{template "panelhead" (head "i-activity" "Your last 8 weeks" "Each line is your own week against your own median over these eight weeks; nobody else's figures are on this page. A line on a chart marks a change the organization made, or a week most of your sessions moved to another Claude Code version: hover it for which.")}}
+        <div id="meTrendsBox">{{if .Filled}}{{template "metrends" .}}{{end}}</div>
+      </div>
+      <div class="suggest" id="meSuggest"{{if not (and .Filled .VM.Suggestion)}} hidden{{end}}>
+        <p><span id="meSuggestText">{{if and .Filled .VM.Suggestion}}{{safe .VM.Suggestion.Text}}{{end}}</span><span class="info" tabindex="0" role="note" aria-label="{{.SuggestionNote}}" data-info="{{.SuggestionNote}}">ⓘ</span></p>
+      </div>
+      {{if not .Filled}}<div class="section-head"><h2><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg>Who opened this page<span class="info" tabindex="0" role="note" aria-label="the last ten opens · “admin” is a browser also logged in as the server's admin · “you” is any other browser holding a link to this page. An open you did not make means someone has a link: enroll again for a new one" data-info="the last ten opens · “admin” is a browser also logged in as the server's admin · “you” is any other browser holding a link to this page. An open you did not make means someone has a link: enroll again for a new one">ⓘ</span></h2></div>
+      <div class="panel" id="meOpens"><p class="hint">—</p></div>{{end}}
+      <div class="me-foot">
+        <div><h3>Stored about you</h3><p>{{.VM.Stored}}<span class="info" tabindex="0" role="note" aria-label="{{.InfoStored}}" data-info="{{.InfoStored}}">ⓘ</span></p><p><a href="/not-collected">What we don't collect →</a></p></div>
+        <div><h3>Remove</h3><p><code>{{.VM.Remove}}</code><span class="info" tabindex="0" role="note" aria-label="{{.InfoRemove}}" data-info="{{.InfoRemove}}">ⓘ</span></p></div>
+      </div>
+    </section>
+{{end}}
+{{/* metrends: the switch over the person's own weekly lines. Radios and CSS only; the first,
+     cost per session, is the main one. /api/me hands this block to the real page's script. */}}
+{{define "metrends"}}<div class="help-switch" id="meSwitch">
+  {{range $i, $t := .VM.Trends}}<input type="radio" class="help-radio" name="me-trend" id="me-{{$t.Key}}" value="{{$t.Key}}"{{if eq $i 0}} checked{{end}}>{{end}}
+  <div class="help-tabs">{{range $i, $t := .VM.Trends}}{{if eq $i 1}}<span class="help-others">Other views</span>{{end}}<label for="me-{{$t.Key}}" class="help-tab">{{$t.Label}}{{if $t.Main}}<em>main</em>{{end}}</label>{{end}}</div>
+  {{range $i, $t := .VM.Trends}}<div class="help-pane" data-trend="{{$t.Key}}">
+    {{if $t.Empty}}<p class="bt-empty">{{$t.Empty}}</p>{{else}}
+    <p class="help-line">{{safe $t.Headline}}<span class="info" tabindex="0" role="note" aria-label="{{$t.How}}" data-info="{{$t.How}}">ⓘ</span></p>
+    <div class="help-chart">{{index $.TrendSVGs $i}}</div>
+    <p class="w-vol">{{$t.Volume}}</p>{{end}}
+  </div>{{end}}
+</div>{{end}}

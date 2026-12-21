@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install the server · Cardo Flash docs</title>
+<meta name="description" content="Build Cardo Flash from its source, run it with Docker Compose or as a systemd service, open the admin page and create the first developer invite.">
+<meta property="og:title" content="Install the server">
+<meta property="og:description" content="Build Cardo Flash from its source, run it with Docker Compose or as a systemd service, open the admin page and create the first developer invite.">
+<meta property="og:image" content="assets/logo.svg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Cardo Flash documentation home">
+      <img src="assets/mark.svg" alt="">
+      <span>cardo</span><b>flash</b>
+      <span class="docs-tag">Docs</span>
+    </a>
+    <nav class="top-nav" aria-label="Top">
+      <a href="../../landing/index.html">Product</a>
+      <a href="../../README.md">README</a>
+      <a href="index.html">Documentation</a>
+    </nav>
+    <button class="menu" id="menu" type="button" aria-label="Open page menu" aria-expanded="false" aria-controls="sidebar"><span></span></button>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation"><button class="sidebar-close" id="side-close" type="button" aria-label="Close menu">×</button><div class="side-search"><label for="filter">Filter pages</label><input id="filter" type="search" placeholder="Type a topic" autocomplete="off"></div><div class="side-group" data-group="Start here"><h2>Start here</h2><a href="index.html">Documentation home</a><a href="what-is.html">What Cardo Flash is</a><a href="glossary.html">Glossary</a></div><div class="side-group" data-group="Set up"><h2>Set up</h2><a href="admin-install.html" aria-current="page">Install the server</a><a href="connect-developer.html">Connect a developer</a></div><div class="side-group" data-group="Use it"><h2>Use it</h2><a href="dashboard.html">Read the dashboard</a><a href="settings.html">Settings</a><a href="privacy.html">What is stored</a></div><div class="side-group" data-group="Keep it running"><h2>Keep it running</h2><a href="operations.html">Backups and upgrades</a><a href="troubleshooting.html">Fix a problem</a></div><div class="side-group" data-group="Reference"><h2>Reference</h2><a href="reference.html">Technical reference</a></div><div class="side-empty" id="side-empty">No page matches that word.</div><div class="side-foot">cardo-flash 0.2.0<br>self-hosted documentation</div></aside>
+  <main class="doc-main" id="content">
+    <article class="doc">
+      <div class="crumb"><a href="index.html">Docs</a> <span aria-hidden="true">/</span> Set up</div>
+      <div class="kicker">Set up · admin</div>
+      <h1>Install the server</h1>
+      <p class="lede">Two ways, both on Linux: Docker Compose on one host, or the program as a systemd service. Either way you build the release from the source yourself, open the admin page and invite the first developer.</p>
+      <div class="doc-body">
+        <div class="callout">
+  <span class="label">You build it</span>
+  <p>There is no shared download server. You build Cardo Flash from its source and serve it from your own host, so the server and every developer machine run code you can read.</p>
+</div>
+
+<h2 id="compose">With Docker Compose</h2>
+<p>On a Linux host with Docker, the <code>deploy/</code> folder builds the release, starts the server and puts Caddy in front for HTTPS and for the files a developer's machine downloads when it enrolls:</p>
+<pre><code>cd deploy
+cp .env.example .env        # set CARDO_FLASH_HOST, for example cardo.example.com
+docker compose build
+docker compose run --rm cardo-flash init
+docker compose up -d</code></pre>
+<p><code>init</code> prints the admin token. The <a href="../../deploy/README.md">Compose guide</a> covers the certificate choices, who should hold the salt and the admin token, backups and upgrades.</p>
+
+<h2 id="install">As a systemd service</h2>
+<p>On a workstation with Go, build the release for the address it will be served from:</p>
+<pre><code>make release VERSION=0.2.0 BASE_URL=https://releases.example.com/cardo-flash</code></pre>
+<p>Upload everything in <code>dist/</code> to that address on any web server the Linux server and the developer machines can reach. The files must sit at its root, not in a subfolder. Then, on the Linux server, over SSH:</p>
+<pre><code>curl -fsSL https://releases.example.com/cardo-flash/install.sh | sh</code></pre>
+<p>The installer detects the architecture, downloads the release, checks its SHA-256, installs the binary, creates <code>/var/lib/cardo-flash</code> (or <code>~/.cardo-flash</code> for a non-root install), generates the server ID, salt and admin token, installs a <code>systemd</code> service, and waits for <code>/healthz</code> to pass a real SQLite write and read.</p>
+
+<h2 id="open">Open the page and invite a developer</h2>
+<p>The <code>systemd</code> install ends with these lines:</p>
+<pre><code>page:    http://127.0.0.1:8080/login
+admin token (shown once; paste it into the login form): &lt;admin-token&gt;
+invites: open Settings -&gt; Developers and create a one-time developer invite
+data:    /var/lib/cardo-flash</code></pre>
+<p>Open the <strong>page</strong> address (with Docker Compose it is <code>https://&lt;your host&gt;/login</code>) and paste the admin token into the form. The token becomes an HttpOnly cookie and sends you to the dashboard; it never goes into an address. Then open <strong>Settings -&gt; Developers</strong>, create one invite, and send the link to a developer. That is the complete setup path.</p>
+<div class="callout warn">
+  <span class="label">Admin and enrollment are separate</span>
+  <p>The admin token opens the dashboard and is not a developer invite. Each invite enrolls one machine, expires in seven days, can be revoked, and stores only its SHA-256. Rotating the admin token does not affect existing developers or their invites.</p>
+</div>
+
+<h2 id="network">If other machines need to reach it</h2>
+<p>This section is for the <code>systemd</code> install; the Compose one is already reachable over HTTPS. The default bind is <code>127.0.0.1</code>, which is right for trying it on one machine. Developer machines enroll only over HTTPS (plain HTTP only on the same machine), so keep the service on <code>127.0.0.1</code> and put a TLS reverse proxy in front of it. Caddy is enough:</p>
+<pre><code>cardo.example.com {
+    reverse_proxy 127.0.0.1:8080
+}</code></pre>
+<p>Allow ports 80 and 443 on the firewall. The page becomes <code>https://cardo.example.com/login</code>. Set that address as the public URL in Settings, and developers receive matching <code>https</code> invites.</p>
+
+<h2 id="checks">Checks and next steps</h2>
+<p>The installer already waits for <code>/healthz</code>; you only need this check when something looks wrong:</p>
+<pre><code>curl -fsS http://127.0.0.1:8080/healthz</code></pre>
+<p>Then read the <a href="connect-developer.html">connect a developer</a> page and open the <a href="dashboard.html">dashboard guide</a> after the first session. The <a href="operations.html">operations page</a> covers backups, upgrades and removal.</p>
+      </div>
+      <nav class="pager" aria-label="Page navigation"><a class="prev" href="what-is.html"><small>Previous</small><strong>What Cardo Flash is</strong></a><a class="next" href="connect-developer.html"><small>Next</small><strong>Connect a developer</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page"><h2>On this page</h2><a href="#compose">With Docker Compose</a><a href="#install">As a systemd service</a><a href="#open">Open the page and invite a developer</a><a href="#network">If other machines need to reach it</a><a href="#checks">Checks and next steps</a></aside>
+  </main>
+</div>
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="index.html">cardo-flash docs</a>
+    <span class="sep">·</span>
+    <a href="../../landing/index.html">Product page</a>
+    <span class="sep">·</span>
+    <a href="../../docs/ADMIN.md">Admin source</a>
+    <span class="sep">·</span>
+    <a href="../../docs/DEVELOPER.md">Developer source</a>
+    <span class="footer-note">Version 0.2.0 · self-hosted · no per-person ranking</span>
+  </div>
+</footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>

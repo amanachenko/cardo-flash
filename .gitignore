@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.db
+*.db-wal
+*.db-shm
+.cardo-flash/
+.DS_Store
+
+# Local tool state, never committed
+.claude/
+
+# A Compose install's settings and certificates
+deploy/.env
+deploy/certs/

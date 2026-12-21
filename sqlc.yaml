@@ -1,0 +1,18 @@
+# sqlc configuration — run `sqlc generate` from the repository root.
+#
+# The SQLite schema is the single source of the shape (internal/adapter/sqlite/schema.sql,
+# transcribed from ENTITIES.md); queries.sql holds the typed SQL. Generated Go lands in
+# internal/adapter/sqlite and is never edited by hand and never imported by internal/app or
+# internal/domain. Determinism check: `sqlc generate && git diff --exit-code` must be empty.
+version: "2"
+sql:
+  - engine: "sqlite"
+    schema: "internal/adapter/sqlite/schema.sql"
+    queries: "internal/adapter/sqlite/queries.sql"
+    gen:
+      go:
+        package: "sqlite"
+        out: "internal/adapter/sqlite"
+        sql_package: "database/sql"
+        emit_interface: true
+        emit_empty_slices: true

@@ -1,0 +1,76 @@
+{{define "content"}}
+    <section id="view-registry" class="view">
+      <div class="view-head">
+        <div><h1>Rollouts and changes</h1><p class="sub">What the organization rolled out or changed, and when. Each one draws a line on the weekly charts and on the Timeline.</p></div>
+        <span class="tag">{{.VM.WeekLabel}}</span>
+      </div>
+      {{template "arttabs" "registry"}}
+      {{if .Notice}}<div class="toast" role="status" style="position:static;transform:none;display:inline-block;background:var(--accent);color:#fff;margin:0 0 12px">{{.Notice}}</div>{{end}}
+
+      <div class="panel" id="regRollouts">
+        {{template "panelhead" (head "i-box" "Rollouts" .InfoRollouts)}}
+        {{if .VM.Rollouts}}<div class="table-scroll"><table class="bt reg-table"><thead><tr><th>Artifact</th><th>Since</th><th>Who decided</th><th>What should improve</th><th>Note</th>{{if not .Demo}}<th></th>{{end}}</tr></thead><tbody>
+          {{range .VM.Rollouts}}<tr>
+            <td class="bt-name"><a href="{{.Href}}"><b>{{.Artifact}}</b></a><small>{{.KindText}}</small></td>
+            <td class="reg-day">{{.DayText}}</td>
+            <td>{{.ModeText}}</td>
+            <td>{{.GoalText}}</td>
+            <td class="muted">{{.Note}}</td>
+            {{if not $.Demo}}<td class="r reg-actions"><a class="btn sm ghost" href="{{.EditHref}}">Edit</a><form method="post" action="/api/rollouts/delete" class="inline-form"><input type="hidden" name="artifact" value="{{.Artifact}}"><input type="hidden" name="kind" value="{{.Kind}}"><input type="hidden" name="back" value="/artifacts/rollouts"><button class="btn sm ghost" type="submit" aria-label="Delete the rollout of {{.Artifact}}">Delete</button></form></td>{{end}}
+          </tr>{{end}}
+        </tbody></table></div>{{else}}<p class="bt-empty">No rollout registered yet.</p>{{end}}
+      </div>
+
+      <div class="panel" id="regChanges">
+        {{template "panelhead" (head "i-file" "Changes to what people already use" .InfoChanges)}}
+        {{if .VM.Changes}}<div class="table-scroll"><table class="bt reg-table"><thead><tr><th>When</th><th>What changed</th><th>The change</th><th>What should improve</th>{{if not .Demo}}<th></th>{{end}}</tr></thead><tbody>
+          {{range .VM.Changes}}<tr>
+            <td class="reg-day">{{.DayText}}</td>
+            <td>{{if .Href}}<a href="{{.Href}}"><b>{{.What}}</b></a>{{else}}<b>{{.What}}</b>{{end}}</td>
+            <td><a href="{{.Page}}">{{.Title}}</a>{{if .Note}}<span class="tl-note">{{.Note}}</span>{{end}}</td>
+            <td>{{.GoalTxt}}</td>
+            {{if not $.Demo}}<td class="r reg-actions"><form method="post" action="/api/timeline/delete" class="inline-form"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="back" value="/artifacts/rollouts"><button class="btn sm ghost" type="submit" aria-label="Delete the change to {{.What}}">Delete</button></form></td>{{end}}
+          </tr>{{end}}
+        </tbody></table></div>{{else}}<p class="bt-empty">No change recorded yet.</p>{{end}}
+      </div>
+
+      <div class="pair" id="regForms">
+        <div class="panel" id="rolloutForm">
+          {{template "panelhead" (head "i-box" (or (and .VM.Rollout.Editing "Edit the rollout") "Register a rollout") "Saving an artifact and kind that is already registered replaces its row.")}}
+          <form method="post" action="/api/rollouts" class="reg-form"><fieldset{{if .Demo}} disabled{{end}}>
+            <input type="hidden" name="back" value="/artifacts/rollouts">
+            <div class="field"><label for="rfArtifact">Artifact</label><input class="input" id="rfArtifact" name="artifact" list="regArtifacts" value="{{.VM.Rollout.Artifact}}" placeholder="deploy-check" required></div>
+            <div class="field"><label for="rfKind">Kind</label><select class="input" id="rfKind" name="kind">{{range .VM.Kinds}}<option value="{{.Key}}"{{if eq .Key $.VM.Rollout.Kind}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+            <div class="field"><label for="rfDay">Since</label><input class="input" type="date" id="rfDay" name="arrived_at" value="{{.VM.Rollout.Arrived}}" required></div>
+            <div class="field"><label for="rfMode">Who decided</label><select class="input" id="rfMode" name="mode">{{range .VM.Modes}}<option value="{{.Key}}"{{if eq .Key $.VM.Rollout.Mode}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+            <div class="field"><label for="rfGoal">What should improve<span class="info" tabindex="0" role="note" aria-label="{{.InfoGoal}}" data-info="{{.InfoGoal}}">ⓘ</span></label><select class="input" id="rfGoal" name="goal">{{range .VM.Goals}}<option value="{{.Key}}"{{if eq .Key $.VM.Rollout.Goal}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+            <div class="field"><label for="rfNote">Note</label><input class="input" id="rfNote" name="note" value="{{.VM.Rollout.Note}}" placeholder="optional"></div>
+            <div class="reg-submit"><button class="btn sm" type="submit">{{if .VM.Rollout.Editing}}Save the rollout{{else}}Register the rollout{{end}}</button></div>
+          </fieldset></form>
+        </div>
+        <div class="panel" id="changeForm">
+          {{template "panelhead" (head "i-file" "Record a change" "A change to a skill, a rule file, a CLAUDE.md or the managed settings that people already have. Its day draws a line on the weekly charts.")}}
+          <form method="post" action="/api/timeline" class="reg-form"><fieldset{{if .Demo}} disabled{{end}}>
+            <input type="hidden" name="back" value="/artifacts/rollouts">
+            <div class="field"><label for="cfWhat">What changed</label><select class="input reg-what" id="cfWhat" name="what">
+              <option value="artifact"{{if eq .VM.Change.What "artifact"}} selected{{end}}>An artifact: a skill, a command, a rule file…</option>
+              <option value="org"{{if eq .VM.Change.What "org"}} selected{{end}}>The organization's CLAUDE.md</option>
+              <option value="settings"{{if eq .VM.Change.What "settings"}} selected{{end}}>The managed settings: a variable or a permission</option>
+              <option value="repo"{{if eq .VM.Change.What "repo"}} selected{{end}}>A repository's CLAUDE.md</option>
+            </select></div>
+            <div class="field f-artifact"><label for="cfArtifact">Artifact</label><input class="input" id="cfArtifact" name="artifact" list="regArtifacts" value="{{.VM.Change.Artifact}}" placeholder="deploy-check"></div>
+            <div class="field f-artifact"><label for="cfKind">Kind</label><select class="input" id="cfKind" name="kind">{{range .VM.Kinds}}<option value="{{.Key}}"{{if eq .Key $.VM.Change.Kind}} selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+            <div class="field f-repo"><label for="cfRepo">Repository</label><input class="input" id="cfRepo" name="repo" list="regRepos" value="{{.VM.Change.Repo}}" placeholder="example/payments-api"></div>
+            <div class="field"><label for="cfDay">When</label><input class="input" type="date" id="cfDay" name="day" required></div>
+            <div class="field"><label for="cfTitle">The change</label><input class="input" id="cfTitle" name="title" placeholder="Added a staging smoke test step" required></div>
+            <div class="field"><label for="cfGoal">What should improve<span class="info" tabindex="0" role="note" aria-label="{{.InfoGoal}}" data-info="{{.InfoGoal}}">ⓘ</span></label><select class="input" id="cfGoal" name="goal">{{range .VM.Goals}}<option value="{{.Key}}">{{.Label}}</option>{{end}}</select></div>
+            <div class="field"><label for="cfNote">Note</label><input class="input" id="cfNote" name="note" placeholder="optional"></div>
+            <div class="reg-submit"><button class="btn sm" type="submit">Record the change</button></div>
+          </fieldset></form>
+        </div>
+      </div>
+      {{if .Demo}}<p class="page-foot" id="regDemoNote">The forms work on the live data: a demo is never written to.</p>{{end}}
+      <datalist id="regArtifacts">{{range .VM.Artifacts}}<option value="{{.}}">{{end}}</datalist>
+      <datalist id="regRepos">{{range .VM.Repos}}<option value="{{.}}">{{end}}</datalist>
+    </section>
+{{end}}

@@ -1,0 +1,18 @@
+{{define "content"}}
+    <section id="view-change" class="view">
+      <div class="view-head">
+        <div><h1 id="chTitle">{{.VM.Title}}</h1><p class="sub">{{if .VM.WhatHref}}<a href="{{.VM.WhatHref}}">{{.VM.What}}</a>{{else}}{{.VM.What}}{{end}} · changed {{.VM.DayText}}{{if .VM.Note}} · {{.VM.Note}}{{end}}</p></div>
+        <div class="deltas"><span class="tag">{{.VM.WeekLabel}}</span>{{if .VM.WhatHref}}<a class="btn ghost" href="{{.VM.WhatHref}}">Open the artifact</a>{{end}}</div>
+      </div>
+      <div id="chStats">{{template "stats" .VM.Stats}}</div>
+
+      <div class="panel" id="adHelp">
+        {{template "panelhead" (head "i-repeat" "Did the change help?" .VM.Help.Method)}}
+        {{if .VM.Help.Warning}}<div class="insight warn" id="chWarning"><span class="i-ico"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></span><span class="i-copy"><b>Two changes in one week</b><p>{{.VM.Help.Warning}}</p></span></div>{{end}}
+        {{if .VM.Help.Empty}}<p class="bt-empty" id="chHelpEmpty">{{.VM.Help.Empty}}</p>{{else}}
+        {{if .VM.Help.Unseen}}<p class="help-unseen">The change was recorded as being for something Cardo Flash can't see, so these are side effects.</p>{{end}}
+        {{template "helpswitch" (dict "Help" .VM.Help "SVGs" .HelpSVGs)}}{{end}}
+      </div>
+      <p class="page-foot">Recorded by hand on <a href="/artifacts/rollouts">Rollouts and changes</a>: Claude Code reports which file a session loaded, never what it said or which settings it ran under, so a change exists only once someone records it. Never by person: every number pools at least five people.</p>
+    </section>
+{{end}}

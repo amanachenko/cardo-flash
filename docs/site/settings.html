@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Cardo Flash docs</title>
+<meta name="description" content="How to set up teams, the rollout list, retention, GitHub and OpenRouter prices in Cardo Flash, and how people get their own page.">
+<meta property="og:title" content="Settings">
+<meta property="og:description" content="How to set up teams, the rollout list, retention, GitHub and OpenRouter prices in Cardo Flash, and how people get their own page.">
+<meta property="og:image" content="assets/logo.svg">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="index.html" aria-label="Cardo Flash documentation home">
+      <img src="assets/mark.svg" alt="">
+      <span>cardo</span><b>flash</b>
+      <span class="docs-tag">Docs</span>
+    </a>
+    <nav class="top-nav" aria-label="Top">
+      <a href="../../landing/index.html">Product</a>
+      <a href="../../README.md">README</a>
+      <a href="index.html">Documentation</a>
+    </nav>
+    <button class="menu" id="menu" type="button" aria-label="Open page menu" aria-expanded="false" aria-controls="sidebar"><span></span></button>
+  </div>
+</header>
+<div class="overlay" id="overlay"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documentation"><button class="sidebar-close" id="side-close" type="button" aria-label="Close menu">×</button><div class="side-search"><label for="filter">Filter pages</label><input id="filter" type="search" placeholder="Type a topic" autocomplete="off"></div><div class="side-group" data-group="Start here"><h2>Start here</h2><a href="index.html">Documentation home</a><a href="what-is.html">What Cardo Flash is</a><a href="glossary.html">Glossary</a></div><div class="side-group" data-group="Set up"><h2>Set up</h2><a href="admin-install.html">Install the server</a><a href="connect-developer.html">Connect a developer</a></div><div class="side-group" data-group="Use it"><h2>Use it</h2><a href="dashboard.html">Read the dashboard</a><a href="settings.html" aria-current="page">Settings</a><a href="privacy.html">What is stored</a></div><div class="side-group" data-group="Keep it running"><h2>Keep it running</h2><a href="operations.html">Backups and upgrades</a><a href="troubleshooting.html">Fix a problem</a></div><div class="side-group" data-group="Reference"><h2>Reference</h2><a href="reference.html">Technical reference</a></div><div class="side-empty" id="side-empty">No page matches that word.</div><div class="side-foot">cardo-flash 0.2.0<br>self-hosted documentation</div></aside>
+  <main class="doc-main" id="content">
+    <article class="doc">
+      <div class="crumb"><a href="index.html">Docs</a> <span aria-hidden="true">/</span> Use it</div>
+      <div class="kicker">Use it · settings</div>
+      <h1>Settings</h1>
+      <p class="lede">Settings is where you tell Cardo Flash who is on the team, what you shipped, and which outside services it may contact. Every change is recorded.</p>
+      <div class="doc-body">
+        <figure class="screenshot">
+  <img src="assets/screens/settings.png" alt="Settings page with team, artifact, cost and delivery groups.">
+  <figcaption><span>Settings</span><span>The source of truth</span></figcaption>
+</figure>
+<p>The Settings page is the only place where product behavior changes. It writes to the server's settings table and adds an audit row for every change. Secrets are shown as <code>set</code> or <code>not set</code>; the page never prints the value back.</p>
+
+<h2 id="server">Server and admin</h2>
+<p>This group shows the server address, the server ID, the admin-token state, and the one-time actions. Rotating the admin token invalidates old login cookies; it does not affect existing developers or their invites.</p>
+<p>Under <strong>Design</strong>, choose Classic (the default) or Studio. The choice is server-wide, saved as <code>ui_design</code>, audited like other settings changes, and takes effect on the next page load. It changes only how pages look: the numbers, charts, pages and privacy rules are the same in both.</p>
+<div class="callout warn">
+  <span class="label">Admin and enrollment are separate</span>
+  <p>The admin token opens this page. It is not a developer invite. Create one-time invites under <strong>Developers</strong> below. A developer link can enroll one machine, expires after seven days, and can be revoked at any time.</p>
+</div>
+
+<h2 id="developers">Developers</h2>
+<p>This group is the invite register. Each invite has a label, a created time, an expiry, and a state: active, used, expired or revoked. It never says who used an invite. The raw link is shown once when it is created; the database stores only its SHA-256. Revoke an unused invite if it was sent to the wrong person.</p>
+<p>The developer command looks like <code>https://cardo.example.com/enroll.sh?i=&lt;invite&gt;</code>. It downloads the same release the server runs, enrolls one machine, and removes the binary. The server does not check that the email typed belongs to the person typing it, so send each invite only to the person it is for. A spent invite cannot enroll again; it only runs <code>--me</code> and <code>--remove</code> on the machine that used it.</p>
+
+<h2 id="teams">Teams</h2>
+<p>Upload a CSV with the columns <code>email,team</code>, or <code>email,team,area</code>. The server hashes each email with the local salt on arrival, matches the hash to an enrollment and drops the address.</p>
+<p>Settings then shows how many people each team has, never who. There is no list of people or codes to read or edit: the roster exists to group people, not to look at one.</p>
+<p>A team row appears only when at least five people are active in the week. Below five, the team has no row. That is deliberate: a team of one is a person.</p>
+
+<h2 id="rollout">Artifacts</h2>
+<p>What you shipped and what you changed are recorded on the Artifacts page, under <a href="dashboard.html#registry">Rollouts and changes</a>, and other events on the Timeline. This group holds the lists that tell your organization's names from the rest.</p>
+<p><strong>Third-party patterns</strong> label public tools, such as <code>github</code> or <code>sentry</code>, as Third-party rather than Home-grown. Left empty, a built-in list of common services applies. The label changes nothing else: a third-party tool fewer than five people use is still folded into <code>other</code>.</p>
+<p>Use the artifact patterns and repository allowlist to tell the product which names belong to your organization. Official artifacts and Claude Code built-ins stay named below the five-person floor. Home-grown artifacts do not.</p>
+
+<h2 id="floor">Floor and retention</h2>
+<p>The floor is the minimum group size. It starts at five. You can raise it, never lower it. Raising the floor hides more, not less.</p>
+<p>Raw events are kept for 90 days by default. Weekly rollups stay forever. A rollup from day 91 can still answer the page; the raw rows behind it are gone. Back up before you shorten the window if you need the raw history.</p>
+
+<h2 id="github">GitHub</h2>
+<p>GitHub is optional. It adds commit and pull request detail to the Delivery page. Add a token with read access to the repositories you name, then list those repositories in Settings. It reads <code>api.github.com</code> only; GitHub Enterprise Server is not supported. It syncs when you click <b>Sync now</b>, not on a timer. The token is write-only: the page shows <code>set</code> or <code>not set</code>.</p>
+<p>The adapter stores commit counts, authors hashed with the same salt, pull requests, merge time and a revert flag based on a <code>Revert ...</code> title. It does not store PR titles, descriptions, code, file paths or email addresses. Revert detection is approximate, and the page labels it that way.</p>
+<p>If you do not configure GitHub, Claude Code's own OTel counters still provide commit and PR counts. You lose the per-commit detail, not the weekly totals.</p>
+
+<h2 id="prices">OpenRouter prices</h2>
+<p>The default price table is bundled with the release and works offline. Choose <code>openrouter</code> only if you want current model prices. That setting makes one request to the public OpenRouter model list when the server starts and when you click <b>Sync now</b>. The request carries no organization data and no key.</p>
+<p>A failed sync keeps the previous table and marks it stale. A model that is not in the table is shown as an unpriced model. The product never turns an unknown price into <code>$0.00</code>.</p>
+
+<h2 id="links">Personal pages</h2>
+<p>Each person's <code>/me</code> page shows their own week against their own past. The enroll command prints its link on the person's machine, once. Nothing in Settings can make, list or open one, so the admin never holds a person's link.</p>
+<p>If a person loses the link or shares it by mistake, they run the server's enroll link with <code>--me</code> on the machine they enrolled. They get a new link, and the old one stops opening. The database keeps only hashes.</p>
+
+<h2 id="danger">Danger zone</h2>
+<p>This group writes a copy of the database next to the live one, on the server, and shows the uninstall command. Uninstalling with <code>--purge</code> deletes the data. Make a backup first. There is no undo for a purge.</p>
+
+<h2 id="first-setup">A safe first setup</h2>
+<ol class="steps">
+  <li><h3>Set the floor</h3><p>Leave it at five unless your team is larger and you want more privacy. You can raise it later.</p></li>
+  <li><h3>Add teams</h3><p>Upload the <code>email,team</code> CSV. Empty teams are fine at the start.</p></li>
+  <li><h3>Record what you shipped</h3><p>Add one or two artifacts to the rollout list. Do not add every skill in the catalog.</p></li>
+  <li><h3>Choose prices</h3><p>Keep <code>bundled</code> for the first week. Turn on OpenRouter only if you need current model prices.</p></li>
+  <li><h3>Add GitHub later</h3><p>The OTel counts work without it. Add a token when you want per-repository detail.</p></li>
+</ol>
+
+<h2 id="secrets">What is a secret here</h2>
+<p>The admin token, unspent invites, the GitHub token and the data-directory salt are secrets. The page never shows a stored secret value. Do not paste any of them into a ticket, a screenshot or a chat window. If the admin token leaks, rotate it in Settings; if an invite leaks, revoke it there.</p>
+      </div>
+      <nav class="pager" aria-label="Page navigation"><a class="prev" href="dashboard.html"><small>Previous</small><strong>Read the dashboard</strong></a><a class="next" href="privacy.html"><small>Next</small><strong>What is stored</strong></a></nav>
+    </article>
+    <aside class="toc" aria-label="On this page"><h2>On this page</h2><a href="#server">Server and admin</a><a href="#developers">Developers</a><a href="#teams">Teams</a><a href="#rollout">Artifacts</a><a href="#floor">Floor and retention</a><a href="#github">GitHub</a><a href="#prices">OpenRouter prices</a><a href="#links">Personal pages</a><a href="#danger">Danger zone</a><a href="#first-setup">A safe first setup</a><a href="#secrets">What is a secret here</a></aside>
+  </main>
+</div>
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="index.html">cardo-flash docs</a>
+    <span class="sep">·</span>
+    <a href="../../landing/index.html">Product page</a>
+    <span class="sep">·</span>
+    <a href="../../docs/ADMIN.md">Admin source</a>
+    <span class="sep">·</span>
+    <a href="../../docs/DEVELOPER.md">Developer source</a>
+    <span class="footer-note">Version 0.2.0 · self-hosted · no per-person ranking</span>
+  </div>
+</footer>
+<script src="assets/docs.js"></script>
+</body>
+</html>
